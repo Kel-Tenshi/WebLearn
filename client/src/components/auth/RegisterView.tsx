@@ -19,6 +19,7 @@ export const RegisterView: React.FC<Props> = ({ onSuccess }) => {
   const [fullName, setFullName] = useState('');
   const [error, setError] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const { strength: passwordStrength, pending: passwordPending } = usePasswordStrength(password);
@@ -58,11 +59,10 @@ export const RegisterView: React.FC<Props> = ({ onSuccess }) => {
     e.preventDefault();
     setError('');
 
-    // Пока идёт отложенная проверка пароля, регистрировать нельзя
-    if (passwordPending) return;
-
+    if (passwordPending || submitting) return;
     if (!validate()) return;
 
+    setSubmitting(true);
     try {
       const cleanLogin = login.trim();
       await authApi.register(cleanLogin, password, fullName.trim() || undefined);
@@ -71,6 +71,8 @@ export const RegisterView: React.FC<Props> = ({ onSuccess }) => {
       navigate('/');
     } catch (err: any) {
       setError(err?.message || 'Не удалось зарегистрироваться. Попробуйте ещё раз');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -183,8 +185,13 @@ export const RegisterView: React.FC<Props> = ({ onSuccess }) => {
             />
           </FormField>
 
-          <button type="submit" className="primary" style={{ width: '100%', marginTop: '10px' }}>
-            Зарегистрироваться
+          <button
+            type="submit"
+            className="primary"
+            style={{ width: '100%', marginTop: '10px' }}
+            disabled={passwordPending || submitting}
+          >
+            {submitting ? 'Регистрация…' : 'Зарегистрироваться'}
           </button>
         </form>
         <div style={{ marginTop: 12 }}>

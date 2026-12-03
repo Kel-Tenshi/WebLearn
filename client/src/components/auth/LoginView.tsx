@@ -15,6 +15,7 @@ export const LoginView: React.FC<Props> = ({ onSuccess }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const validate = (): boolean => {
@@ -40,14 +41,17 @@ export const LoginView: React.FC<Props> = ({ onSuccess }) => {
     e.preventDefault();
     setError('');
 
-    if (!validate()) return;
+    if (submitting || !validate()) return;
 
+    setSubmitting(true);
     try {
       const res = await authApi.login(login.trim(), password);
       onSuccess(res.user);
       navigate('/');
     } catch (err: any) {
       setError(err?.message || 'Не удалось выполнить вход. Попробуйте ещё раз');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -83,8 +87,13 @@ export const LoginView: React.FC<Props> = ({ onSuccess }) => {
               }}
             />
           </FormField>
-          <button type="submit" className="primary" style={{ width: '100%', marginTop: '10px' }}>
-            Войти
+          <button
+            type="submit"
+            className="primary"
+            style={{ width: '100%', marginTop: '10px' }}
+            disabled={submitting}
+          >
+            {submitting ? 'Вход…' : 'Войти'}
           </button>
         </form>
         <div style={{ marginTop: 12 }}>

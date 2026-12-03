@@ -144,4 +144,15 @@ describe('RegisterView', () => {
     expect(await screen.findByText('Такой пользователь уже есть')).toBeInTheDocument();
     expect(authApi.login).not.toHaveBeenCalled();
   });
+
+  test('кнопка регистрации заблокирована, пока идёт проверка пароля', async () => {
+    usePasswordStrength.mockReturnValue({ strength: null, pending: true });
+
+    const { getInputs } = renderRegister();
+    await userEvent.type(getInputs()[1], 'secret123');
+
+    const submitBtn = screen.getByRole('button', { name: 'Зарегистрироваться' });
+    expect(submitBtn).toBeDisabled();
+    expect(screen.getByText('Проверяем пароль…')).toBeInTheDocument();
+  });
 });
