@@ -37,20 +37,12 @@ describe('LoginView', () => {
     authApi.login.mockReset();
   });
 
-  test('подсказка с тестовыми аккаунтами свёрнута по умолчанию', async () => {
+  test('не показывает подсказку с тестовыми аккаунтами', () => {
     renderLogin();
 
-    const summary = screen.getByText('Тестовые аккаунты');
-    const details = summary.closest('details') as HTMLDetailsElement;
-
-    // jsdom не скрывает содержимое закрытого details, поэтому проверяем флаг open
-    expect(details.open).toBe(false);
-    expect(screen.getByText(/root123/)).toBeInTheDocument();
-
-    await userEvent.click(summary);
-
-    expect(details.open).toBe(true);
-    expect(screen.getByText(/admin123/)).toBeInTheDocument();
+    expect(screen.queryByText('Тестовые аккаунты')).not.toBeInTheDocument();
+    expect(screen.queryByText(/root123/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/admin123/)).not.toBeInTheDocument();
   });
 
   test('валидация: пустые поля не отправляются', async () => {

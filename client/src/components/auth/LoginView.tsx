@@ -101,15 +101,6 @@ export const LoginView: React.FC<Props> = ({ onSuccess }) => {
             Нет аккаунта? Зарегистрироваться
           </Link>
         </div>
-        <details className="demo-hint">
-          <summary>Тестовые аккаунты</summary>
-          <div className="demo-hint-body">
-            <div><b>root</b> / root123 — владелец системы</div>
-            <div><b>admin</b> / admin123 — администратор</div>
-            <div><b>manager</b> / manager123 — руководитель</div>
-            <div><b>user</b> / user123 — сотрудник</div>
-          </div>
-        </details>
       </div>
     </div>
   );
