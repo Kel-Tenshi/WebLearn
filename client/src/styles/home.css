@@ -212,3 +212,25 @@
 .quick-action-text b {
   font-size: 13px;
 }
+
+/* Телефон: карточки главной — в одну колонку, длинный текст не расширяет страницу */
+@media (max-width: 480px) {
+  .home-grid,
+  .quick-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-hero {
+    padding: 18px 16px;
+  }
+
+  .attention-link,
+  .recent-item {
+    min-width: 0;
+  }
+
+  .attention-description,
+  .recent-meta {
+    overflow-wrap: anywhere;
+  }
+}

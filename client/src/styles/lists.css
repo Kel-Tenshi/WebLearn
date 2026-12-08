@@ -201,6 +201,76 @@
   }
 }
 
+@media (max-width: 480px) {
+  /* Тулбар: поиск, фильтры и сброс — на всю ширину, тач-таргеты 44px */
+  .list-toolbar {
+    gap: 6px;
+  }
+
+  .list-search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .list-search input,
+  .list-filter,
+  .list-reset,
+  .list-action button {
+    min-height: 44px;
+  }
+
+  .list-filter {
+    flex: 1 1 100%;
+    max-width: none;
+    width: 100%;
+  }
+
+  .list-reset {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Пагинация: только стрелки (диапазон и размер страницы остаются) */
+  .pager .pager-page,
+  .pager .pager-gap {
+    display: none;
+  }
+
+  .list-pagination {
+    row-gap: 8px;
+  }
+
+  .list-pagination .page-size {
+    order: 1;
+  }
+
+  .pager {
+    order: 2;
+    flex: 1 0 100%;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pager button {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .page-size select {
+    min-height: 44px;
+  }
+
+  .list-pagination.compact .pager {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .list-pagination.compact .pager button {
+    min-width: 40px;
+    height: 40px;
+  }
+}
+
 /* Телефон: таблицы превращаются в карточки «подпись → значение» */
 @media (max-width: 480px) {
   /* Внутри карточки горизонтальный скролл не нужен */

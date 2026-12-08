@@ -843,3 +843,86 @@ button.danger-solid:hover {
     padding: 0;
   }
 }
+
+/* Телефон: формы в одну колонку, поля и кнопки — на всю ширину */
+@media (max-width: 480px) {
+  .form-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .form-row .field-wrapper {
+    display: flex;
+    width: 100%;
+  }
+
+  /* flex-basis 240px в колонке превратился бы в высоту поля */
+  .form-row .field-grow {
+    flex: 0 0 auto;
+  }
+
+  .form-row .field-control {
+    display: block;
+    width: 100%;
+  }
+
+  .form-row input,
+  .form-row select,
+  .form-row textarea {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .form-row textarea {
+    min-height: 88px;
+  }
+
+  .form-row > button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .profile-form button[type='submit'] {
+    align-self: stretch;
+    min-height: 44px;
+  }
+
+  .profile-form input,
+  .profile-form select,
+  .auth-box input {
+    min-height: 44px;
+  }
+
+  .modal-actions button,
+  .modal-form-actions button {
+    min-height: 44px;
+  }
+
+  .modal-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .directory-form input,
+  .directory-form select,
+  .directory-add {
+    min-height: 44px;
+  }
+
+  .directory-add {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Справочники: карточки в одну колонку, внутренний текст переносится */
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .directory-item-text,
+  .directory-item-meta {
+    overflow-wrap: anywhere;
+  }
+}

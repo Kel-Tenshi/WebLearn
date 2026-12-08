@@ -222,3 +222,15 @@
     transform: translateY(0);
   }
 }
+
+/* Телефон: кнопка показа пароля — крупнее, поле под неё оставляет место */
+@media (max-width: 480px) {
+  .password-input input {
+    padding-right: 48px;
+  }
+
+  .password-toggle {
+    width: 40px;
+    height: 40px;
+  }
+}
