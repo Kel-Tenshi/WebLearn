@@ -21,11 +21,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Рабочие заметки и документация проекта
-/plan.md
-/README.md
-/STATE.md
-
 # Системные файлы и IDE
 .DS_Store
 Thumbs.db
