@@ -1,6 +1,6 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { startTestServer, loginAs, createClient } = require('../testUtils/helpers');
+const { startTestServer, loginAs, createClient } = require('./helpers');
 
 let server;
 let baseUrl;
