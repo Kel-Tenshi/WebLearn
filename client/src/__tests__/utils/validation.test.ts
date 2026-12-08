@@ -27,6 +27,7 @@ import {
   requiredText,
   roomError,
   sanitizeCode,
+  sanitizeEmail,
   sanitizeFreeText,
   sanitizeInvNumber,
   sanitizeMoney,
@@ -82,7 +83,7 @@ describe('validation', () => {
     expect(isPerson('Иванов Иван 😀')).toBe(false);
     expect(sanitizePerson('  Иванов  Иван 123  ')).toBe('Иванов Иван ');
     expect(sanitizePerson('Иванов Иван 😀')).toBe('Иванов Иван ');
-    expect(sanitizePerson('Ivanov Иван')).toBe('Ivanov Иван');
+    expect(sanitizePerson('Ivanov Иван')).toBe('Ivanov ');
     expect(sanitizePerson('A--B..C')).toBe('A-B.C');
     expect(personError('Иванов Иван Иванович')).toBeUndefined();
     expect(personError('Иванов 123', 'ФИО руководителя')).toMatch(/ФИО руководителя/);
@@ -102,8 +103,12 @@ describe('validation', () => {
     expect(isInvNumber('ИНВ-0040FFAD')).toBe(false);
     expect(isInvNumber('ИНВ-0040ffad!!')).toBe(false);
     expect(isInvNumber('инв-1')).toBe(false);
-    expect(sanitizeInvNumber(' инв-0040ffad!! ')).toBe('ИНВ-0040FFAD');
-    expect(sanitizeInvNumber('ИHB-000001')).toBe('ИHB-000001');
+    expect(sanitizeInvNumber(' инв-0040ffad!! ')).toBe('ИНВ-0040');
+    expect(sanitizeInvNumber('ИНВ1')).toBe('ИНВ');
+    expect(sanitizeInvNumber('АБВГДЕЖ')).toBe('АБВГДЕ');
+    expect(sanitizeInvNumber('ИНВ-000000001')).toBe('ИНВ-00000000');
+    expect(sanitizeInvNumber('ИНВ-000001-А2')).toBe('ИНВ-000001-А2');
+    expect(sanitizeInvNumber('ИHB-000001')).toBe('И');
     expect(isInvNumber('ИHB-000001')).toBe(false);
     expect(invNumberError('ИНВ-000001')).toBeUndefined();
     expect(invNumberError('ИНВ-0040FFAD')).toBeTruthy();
@@ -115,6 +120,7 @@ describe('validation', () => {
     expect(isSerialNumber('SN 16K20')).toBe(false);
     expect(isSerialNumber('КИРИЛЛИЦА')).toBe(false);
     expect(sanitizeSerialNumber(' sn-16k20-891 ')).toBe('SN-16K20-891');
+    expect(sanitizeSerialNumber('.SN-01')).toBe('SN-01');
     expect(serialNumberError('SN-16K20-891')).toBeUndefined();
   });
 
@@ -127,7 +133,7 @@ describe('validation', () => {
     expect(isCode('A-B-C')).toBe(false);
     expect(sanitizeCode(' it-ops ')).toBe('IT-OPS');
     expect(sanitizeCode('a--b')).toBe('A-B');
-    expect(sanitizeCode('ИHB')).toBe('ИHB');
+    expect(sanitizeCode('ИHB')).toBe('И');
     expect(isCode('ИHB')).toBe(false);
     expect(codeError('IT-OPS')).toBeUndefined();
   });
@@ -140,7 +146,7 @@ describe('validation', () => {
     expect(isOrderNumber('AB')).toBe(false);
     expect(sanitizeOrderNumber(' ord-2024-001 ')).toBe('ORD-2024-001');
     expect(sanitizeOrderNumber(' заказ 1 ')).toBe('1');
-    expect(sanitizeOrderNumber('--ORD--2024--')).toBe('-ORD-2024-');
+    expect(sanitizeOrderNumber('--ORD--2024--')).toBe('ORD-2024-');
     expect(orderNumberError('ORD-2024-001')).toBeUndefined();
     expect(orderNumberError('ЗАКАЗ-1')).toBeDefined();
 
@@ -171,6 +177,9 @@ describe('validation', () => {
     expect(isEmail('sales@promsnab.ru')).toBe(true);
     expect(isEmail('info@labservice.spb.ru')).toBe(true);
     expect(isEmail('нет-собаки')).toBe(false);
+    expect(sanitizeEmail('  Sales@Promsnab.RU ')).toBe('sales@promsnab.ru');
+    expect(sanitizeEmail('a@@b.ru')).toBe('a@b.ru');
+    expect(sanitizeEmail('sales @promsnab.ru')).toBe('sales@promsnab.ru');
     expect(emailError('sales@promsnab.ru')).toBeUndefined();
     expect(emailError('sales@')).toBeTruthy();
   });

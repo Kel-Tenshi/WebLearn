@@ -78,7 +78,7 @@ describe('RegisterView', () => {
     expect(authApi.register).not.toHaveBeenCalled();
   });
 
-  test('валидация: слишком длинное ФИО', async () => {
+  test('валидация: ФИО длиннее 120 символов не вводится', async () => {
     const { getInputs } = renderRegister();
     let inputs = getInputs();
 
@@ -89,9 +89,7 @@ describe('RegisterView', () => {
     inputs = getInputs();
     fireEvent.change(inputs[3], { target: { value: 'Ф'.repeat(121) } });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Зарегистрироваться' }));
-    expect(await screen.findByText(/не должно превышать 120/)).toBeInTheDocument();
-    expect(authApi.register).not.toHaveBeenCalled();
+    expect(getInputs()[3]).toHaveValue('Ф'.repeat(120));
   });
 
   test('успешная регистрация: регистрирует, входит и переходит на главную', async () => {

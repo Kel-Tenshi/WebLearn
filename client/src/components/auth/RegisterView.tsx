@@ -7,6 +7,7 @@ import { FormField } from '../ui/FormField';
 import { PasswordInput } from '../ui/PasswordInput';
 import { SlideReveal } from '../ui/SlideReveal';
 import { ThemeSwitcher } from '../ui/ThemeSwitcher';
+import { personError, sanitizePerson } from '../../utils/validation';
 
 interface Props {
   onSuccess: (user: User) => void;
@@ -49,6 +50,9 @@ export const RegisterView: React.FC<Props> = ({ onSuccess }) => {
 
     if (fullName.trim().length > 120) {
       errs.fullName = 'ФИО не должно превышать 120 символов';
+    } else if (fullName.trim()) {
+      const personErrorText = personError(fullName);
+      if (personErrorText) errs.fullName = personErrorText;
     }
 
     setErrors(errs);
@@ -178,7 +182,7 @@ export const RegisterView: React.FC<Props> = ({ onSuccess }) => {
               value={fullName}
               aria-label="ФИО"
               onChange={(e) => {
-                setFullName(e.target.value);
+                setFullName(sanitizePerson(e.target.value));
                 if (error) setError('');
                 if (errors.fullName) setErrors({ ...errors, fullName: '' });
               }}

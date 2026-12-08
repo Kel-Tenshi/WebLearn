@@ -63,14 +63,37 @@ export function sanitizeServiceText(value: string): string {
 const PERSON = /^[A-ZА-ЯЁ][A-ZА-ЯЁ .-]*[A-ZА-ЯЁ.]$/i;
 
 export function sanitizePerson(value: string): string {
-  return value
-    .replace(/[\u0000-\u001F\u007F\u00A0]/g, ' ')
-    .replace(/[^A-Za-zА-Яа-яЁё .-]/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/^\s+/, '')
-    .replace(/-{2,}/g, '-')
-    .replace(/\.{2,}/g, '.')
-    .slice(0, 120);
+  let out = '';
+  let alphabet: 'cyr' | 'lat' | null = null;
+
+  for (const raw of value) {
+    if (out.length >= 120) break;
+    const isCyr = /[А-ЯЁа-яё]/.test(raw);
+    const isLat = /[A-Za-z]/.test(raw);
+
+    if (isCyr || isLat) {
+      if (alphabet === null) alphabet = isCyr ? 'cyr' : 'lat';
+      if ((isCyr && alphabet !== 'cyr') || (isLat && alphabet !== 'lat')) continue;
+      out += raw;
+      continue;
+    }
+
+    if (!out) continue;
+
+    if (raw === ' ') {
+      if (!out.endsWith(' ')) out += ' ';
+      continue;
+    }
+    if (raw === '-') {
+      if (!out.endsWith('-')) out += '-';
+      continue;
+    }
+    if (raw === '.') {
+      if (!out.endsWith('.')) out += '.';
+    }
+  }
+
+  return out;
 }
 
 export function isPerson(value: string): boolean {
@@ -106,12 +129,57 @@ const INV_NUMBER_CYR = /^[А-ЯЁ]{2,6}-\d{4,8}(?:-[А-ЯЁ0-9]{1,6})?$/;
 const INV_NUMBER_LAT = /^[A-Z]{2,6}-\d{4,8}(?:-[A-Z0-9]{1,6})?$/;
 
 export function sanitizeInvNumber(value: string): string {
-  return value
-    .toUpperCase()
-    .replace(/[^А-ЯЁA-Z0-9-]/g, '')
-    .replace(/-{2,}/g, '-')
-    .replace(/^-+/, '')
-    .slice(0, 22);
+  let out = '';
+  let state: 'letters' | 'digits' | 'tail' = 'letters';
+  let alphabet: 'cyr' | 'lat' | null = null;
+  let letters = 0;
+  let digits = 0;
+  let tail = 0;
+
+  for (const raw of value.toUpperCase()) {
+    if (out.length >= 22) break;
+    const isCyr = /[А-ЯЁ]/.test(raw);
+    const isLat = /[A-Z]/.test(raw);
+    const isDigit = /\d/.test(raw);
+
+    if (state === 'letters') {
+      if (isCyr || isLat) {
+        if (alphabet === null) alphabet = isCyr ? 'cyr' : 'lat';
+        if ((isCyr && alphabet !== 'cyr') || (isLat && alphabet !== 'lat')) continue;
+        if (letters >= 6) continue;
+        out += raw;
+        letters += 1;
+      } else if (raw === '-' && letters >= 2) {
+        out += '-';
+        state = 'digits';
+      }
+      continue;
+    }
+
+    if (state === 'digits') {
+      if (isDigit) {
+        if (digits >= 8) continue;
+        out += raw;
+        digits += 1;
+      } else if (raw === '-' && digits >= 4) {
+        out += '-';
+        state = 'tail';
+      }
+      continue;
+    }
+
+    if (
+      isDigit ||
+      (alphabet === 'cyr' && isCyr) ||
+      (alphabet === 'lat' && isLat)
+    ) {
+      if (tail >= 6) continue;
+      out += raw;
+      tail += 1;
+    }
+  }
+
+  return out;
 }
 
 export function isInvNumber(value: string): boolean {
@@ -131,10 +199,14 @@ export function invNumberError(value: string): FieldError {
 const SERIAL_NUMBER = /^[A-Z0-9][A-Z0-9./-]{2,39}$/;
 
 export function sanitizeSerialNumber(value: string): string {
-  return value
-    .toUpperCase()
-    .replace(/[^A-Z0-9./-]/g, '')
-    .slice(0, 40);
+  let out = '';
+  for (const raw of value.toUpperCase()) {
+    if (out.length >= 40) break;
+    if (!/[A-Z0-9./-]/.test(raw)) continue;
+    if (!out && !/[A-Z0-9]/.test(raw)) continue;
+    out += raw;
+  }
+  return out;
 }
 
 export function isSerialNumber(value: string): boolean {
@@ -154,11 +226,32 @@ const CODE_CYR = /^[А-ЯЁ0-9]+(?:-[А-ЯЁ0-9]+)?$/;
 const CODE_LAT = /^[A-Z0-9]+(?:-[A-Z0-9]+)?$/;
 
 export function sanitizeCode(value: string): string {
-  return value
-    .toUpperCase()
-    .replace(/[^А-ЯЁA-Z0-9-]/g, '')
-    .replace(/-{2,}/g, '-')
-    .slice(0, 10);
+  let out = '';
+  let alphabet: 'cyr' | 'lat' | null = null;
+  let hasHyphen = false;
+
+  for (const raw of value.toUpperCase()) {
+    if (out.length >= 10) break;
+    if (raw === '-') {
+      if (!out || hasHyphen) continue;
+      hasHyphen = true;
+      out += '-';
+      continue;
+    }
+
+    const isCyr = /[А-ЯЁ]/.test(raw);
+    const isLat = /[A-Z]/.test(raw);
+    if (isCyr || isLat) {
+      if (alphabet === null) alphabet = isCyr ? 'cyr' : 'lat';
+      if ((isCyr && alphabet !== 'cyr') || (isLat && alphabet !== 'lat')) continue;
+      out += raw;
+      continue;
+    }
+
+    if (/\d/.test(raw)) out += raw;
+  }
+
+  return out;
 }
 
 export function isCode(value: string): boolean {
@@ -182,12 +275,15 @@ export function codeError(value: string): FieldError {
 const ORDER_NUMBER = /^[A-Z0-9][A-Z0-9/-]{1,28}[A-Z0-9]$/;
 
 export function sanitizeOrderNumber(value: string): string {
-  return value
-    .toUpperCase()
-    .replace(/[^A-Z0-9/-]/g, '')
-    .replace(/-{2,}/g, '-')
-    .replace(/\/{2,}/g, '/')
-    .slice(0, 30);
+  let out = '';
+  for (const raw of value.toUpperCase()) {
+    if (out.length >= 30) break;
+    if (!/[A-Z0-9/-]/.test(raw)) continue;
+    if (!out && !/[A-Z0-9]/.test(raw)) continue;
+    if ((raw === '-' && out.endsWith('-')) || (raw === '/' && out.endsWith('/'))) continue;
+    out += raw;
+  }
+  return out;
 }
 
 export function isOrderNumber(value: string): boolean {
@@ -207,14 +303,39 @@ const ROOM_CYR = /^[А-ЯЁ0-9](?:[А-ЯЁ0-9 .\/-]{0,8}[А-ЯЁ0-9])?$/;
 const ROOM_LAT = /^[A-Z0-9](?:[A-Z0-9 .\/-]{0,8}[A-Z0-9])?$/;
 
 export function sanitizeRoom(value: string): string {
-  return value
-    .toUpperCase()
-    .replace(/[^А-ЯЁA-Z0-9 .\/-]/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/^\s+/, '')
-    .replace(/-{2,}/g, '-')
-    .replace(/\/{2,}/g, '/')
-    .slice(0, 10);
+  let out = '';
+  let alphabet: 'cyr' | 'lat' | null = null;
+
+  for (const raw of value.toUpperCase()) {
+    if (out.length >= 10) break;
+    const isCyr = /[А-ЯЁ]/.test(raw);
+    const isLat = /[A-Z]/.test(raw);
+    const isDigit = /\d/.test(raw);
+
+    if (!out) {
+      if (!(isCyr || isLat || isDigit)) continue;
+    }
+
+    if (isCyr || isLat) {
+      if (alphabet === null) alphabet = isCyr ? 'cyr' : 'lat';
+      if ((isCyr && alphabet !== 'cyr') || (isLat && alphabet !== 'lat')) continue;
+      out += raw;
+      continue;
+    }
+
+    if (isDigit) {
+      out += raw;
+      continue;
+    }
+
+    if (/[ ./ -]/.test(raw)) {
+      if (raw === ' ' && out.endsWith(' ')) continue;
+      if ((raw === '-' && out.endsWith('-')) || (raw === '/' && out.endsWith('/'))) continue;
+      out += raw;
+    }
+  }
+
+  return out;
 }
 
 export function isRoom(value: string): boolean {
@@ -278,7 +399,25 @@ export function phoneError(value: string): FieldError {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function sanitizeEmail(value: string): string {
-  return value.trim().toLowerCase().slice(0, 254);
+  let out = '';
+  let hasAt = false;
+
+  for (const raw of value.toLowerCase()) {
+    if (out.length >= 254) break;
+    if (raw === '@') {
+      if (hasAt) continue;
+      hasAt = true;
+      out += raw;
+      continue;
+    }
+    if (hasAt) {
+      if (/[a-z0-9.-]/.test(raw)) out += raw;
+      continue;
+    }
+    if (/[a-z0-9._%+-]/.test(raw)) out += raw;
+  }
+
+  return out;
 }
 
 export function isEmail(value: string): boolean {

@@ -128,6 +128,12 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ message: 'ФИО не должно превышать 120 символов' });
     }
 
+    if (cleanFullName && !isPerson(cleanFullName)) {
+      return res
+        .status(400)
+        .json({ message: 'ФИО: 2–120 букв одного алфавита, пробел, дефис, точка' });
+    }
+
     const user = await getUserByLogin(cleanLogin);
     if (user) {
       return res.status(400).json({ message: 'Такой пользователь уже есть' });
