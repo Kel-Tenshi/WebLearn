@@ -9,6 +9,10 @@
 сервере независимо от интерфейса, у сотрудника видны только свои заявки,
 смена роли действует сразу, пароли хранятся с солью.
 
+Стек: Node.js и Express 5 с SQLite (`sqlite3`) на бэкенде, React 19 и
+TypeScript на Create React App во фронтенде, сессия — JWT в HttpOnly-cookie.
+Стили — обычный CSS с переменными для светлой и тёмной темы.
+
 ## Запуск
 
 Бэкенд и фронтенд устанавливаются и запускаются отдельно.
@@ -95,7 +99,8 @@ Server/
 | Путь | Кто |
 | --- | --- |
 | `/auth/login`, `/auth/refresh`, `/auth/logout` | все |
-| `/user/register`, `/user/me` | регистрация открыта, остальное — вход |
+| `/user/register` | без входа |
+| `/user/me` | вошедшие пользователи |
 | `/user`, `/user/:id/role`, `/user/:id` | admin, root |
 | `/user/reset-db` | root |
 | `/api/equipment` | чтение — все, запись — manager+ |
