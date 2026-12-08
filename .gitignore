@@ -21,6 +21,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Дамп проекта для ИИ
+snapshot.txt
+project_snapshot.txt
+
 # Системные файлы и IDE
 .DS_Store
 Thumbs.db
