@@ -1,0 +1,122 @@
+import { act, renderHook } from '@testing-library/react';
+import { PASSWORD_STRENGTH_DELAY, usePasswordStrength } from './usePasswordStrength';
+
+jest.mock('../utils/passwordStrength', () => ({
+  getPasswordStrength: jest.fn(),
+}));
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { getPasswordStrength } = require('../utils/passwordStrength');
+
+// resetMocks в конфиге react-scripts сбрасывает реализацию перед каждым тестом
+const strengthFor = (password: string) => ({
+  className: 'strength-strong',
+  label: `сила:${password}`,
+  hint: 'подсказка',
+  width: '100%',
+});
+
+const flushCheck = () => {
+  act(() => {
+    jest.advanceTimersByTime(PASSWORD_STRENGTH_DELAY);
+  });
+  // После паузы расчёт откладывается на setTimeout 0, чтобы браузер успел отрисовать индикатор
+  act(() => {
+    jest.runOnlyPendingTimers();
+  });
+};
+
+describe('usePasswordStrength', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    getPasswordStrength.mockImplementation(strengthFor);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test('пустой пароль — без проверки и без ожидания', () => {
+    const { result } = renderHook(() => usePasswordStrength(''));
+
+    expect(result.current).toEqual({ strength: null, pending: false });
+    expect(getPasswordStrength).not.toHaveBeenCalled();
+  });
+
+  test('во время паузы показывает ожидание и не вызывает zxcvbn', () => {
+    const { result } = renderHook(() => usePasswordStrength('secret123'));
+
+    expect(result.current.pending).toBe(true);
+    expect(result.current.strength).toBeNull();
+
+    act(() => {
+      jest.advanceTimersByTime(PASSWORD_STRENGTH_DELAY - 1);
+    });
+    expect(getPasswordStrength).not.toHaveBeenCalled();
+
+    flushCheck();
+
+    expect(getPasswordStrength).toHaveBeenCalledTimes(1);
+    expect(getPasswordStrength).toHaveBeenCalledWith('secret123');
+    expect(result.current.pending).toBe(false);
+    expect(result.current.strength?.label).toBe('сила:secret123');
+  });
+
+  test('новый символ сбрасывает таймер и проверяется только последний ввод', () => {
+    const { rerender } = renderHook(({ value }) => usePasswordStrength(value), {
+      initialProps: { value: 'secret' },
+    });
+
+    act(() => {
+      jest.advanceTimersByTime(PASSWORD_STRENGTH_DELAY - 100);
+    });
+
+    rerender({ value: 'secret1' });
+
+    act(() => {
+      jest.advanceTimersByTime(PASSWORD_STRENGTH_DELAY - 100);
+    });
+    expect(getPasswordStrength).not.toHaveBeenCalled();
+
+    flushCheck();
+
+    expect(getPasswordStrength).toHaveBeenCalledTimes(1);
+    expect(getPasswordStrength).toHaveBeenCalledWith('secret1');
+  });
+
+  test('во время новой паузы сохраняется предыдущий результат', () => {
+    const { result, rerender } = renderHook(({ value }) => usePasswordStrength(value), {
+      initialProps: { value: 'secret' },
+    });
+
+    flushCheck();
+    expect(result.current.strength?.label).toBe('сила:secret');
+
+    rerender({ value: 'secret1' });
+
+    expect(result.current.pending).toBe(true);
+    expect(result.current.strength?.label).toBe('сила:secret');
+
+    flushCheck();
+    expect(result.current.pending).toBe(false);
+    expect(result.current.strength?.label).toBe('сила:secret1');
+  });
+
+  test('очистка поля сбрасывает результат и отменяет запланированную проверку', () => {
+    const { result, rerender } = renderHook(({ value }) => usePasswordStrength(value), {
+      initialProps: { value: 'secret' },
+    });
+
+    flushCheck();
+    expect(result.current.strength).not.toBeNull();
+
+    rerender({ value: '' });
+
+    expect(result.current).toEqual({ strength: null, pending: false });
+
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+    expect(getPasswordStrength).toHaveBeenCalledTimes(1);
+  });
+});

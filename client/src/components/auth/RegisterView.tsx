@@ -190,6 +190,7 @@ export const RegisterView: React.FC<Props> = ({ onSuccess }) => {
             className="primary"
             style={{ width: '100%', marginTop: '10px' }}
             disabled={passwordPending || submitting}
+            aria-busy={passwordPending || submitting}
           >
             {submitting ? 'Регистрация…' : 'Зарегистрироваться'}
           </button>

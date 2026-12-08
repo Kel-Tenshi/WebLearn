@@ -129,6 +129,48 @@ describe('RegisterView', () => {
     expect(await screen.findByText('Главная страница')).toBeInTheDocument();
   });
 
+  test('пока идёт проверка пароля, кнопка заблокирована и регистрация не отправляется', async () => {
+    usePasswordStrength.mockReturnValue({ strength: null, pending: true });
+
+    const { getInputs } = renderRegister();
+    const inputs = getInputs();
+
+    await userEvent.type(inputs[0], 'new_user');
+    await userEvent.type(inputs[1], 'secret123');
+    await userEvent.type(getInputs()[2], 'secret123');
+
+    const button = screen.getByRole('button', { name: 'Зарегистрироваться' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(await screen.findByText('Проверяем пароль…')).toBeInTheDocument();
+
+    await userEvent.click(button);
+
+    expect(authApi.register).not.toHaveBeenCalled();
+    expect(authApi.login).not.toHaveBeenCalled();
+  });
+
+  test('после проверки пароля кнопка снова доступна', async () => {
+    usePasswordStrength.mockReturnValue({ strength: null, pending: true });
+
+    const { getInputs } = renderRegister();
+    const inputs = getInputs();
+    await userEvent.type(inputs[1], 'secret123');
+
+    expect(screen.getByRole('button', { name: 'Зарегистрироваться' })).toBeDisabled();
+
+    usePasswordStrength.mockReturnValue({
+      strength: { className: 'strength-strong', label: 'Надёжный пароль', hint: '', width: '100%' },
+      pending: false,
+    });
+
+    // Повторный рендер после завершения проверки
+    await userEvent.type(screen.getByLabelText('Логин'), 'u');
+
+    expect(screen.getByRole('button', { name: 'Зарегистрироваться' })).toBeEnabled();
+    expect(screen.getByText('Надёжный пароль')).toBeInTheDocument();
+  });
+
   test('ошибка регистрации показывается в баннере', async () => {
     authApi.register.mockRejectedValue(new Error('Такой пользователь уже есть'));
 
