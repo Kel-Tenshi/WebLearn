@@ -67,7 +67,8 @@ authRouter.post('/login', async (req, res) => {
         login: user.login,
         role: user.role,
         fullName: user.fullName,
-        departmentId: user.departmentId
+        departmentId: user.departmentId,
+        mustChangePassword: Boolean(user.mustChangePassword)
       }
     });
   } catch (error) {
@@ -124,7 +125,8 @@ authRouter.post('/refresh', async (req, res) => {
         login: user.login,
         role: user.role,
         fullName: user.fullName,
-        departmentId: user.departmentId
+        departmentId: user.departmentId,
+        mustChangePassword: Boolean(user.mustChangePassword)
       }
     });
   } catch (error) {

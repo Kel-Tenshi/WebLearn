@@ -1,4 +1,52 @@
+const crypto = require('crypto');
 const { hashPassword } = require('../utils/passwords');
+
+// В тестах демо-учётки и root-пароль печатать не нужно
+const shouldLogCredentials = process.env.NODE_ENV !== 'test';
+
+// 16 символов без спецсимволов: удобно скопировать из консоли
+function generateRootPassword() {
+  return crypto.randomBytes(12).toString('base64url');
+}
+
+// ROOT_PASSWORD из env используется как есть (без принудительной смены),
+// иначе пароль генерируется и root обязан сменить его при первом входе.
+function resolveRootAccount() {
+  const fromEnv = (process.env.ROOT_PASSWORD || '').trim();
+
+  if (fromEnv) {
+    return { password: fromEnv, mustChangePassword: 0 };
+  }
+
+  return { password: generateRootPassword(), mustChangePassword: 1 };
+}
+
+async function seedRootUser(db) {
+  const exists = await db.get('SELECT id FROM users WHERE login = ?', 'root');
+  if (exists) return;
+
+  const { password, mustChangePassword } = resolveRootAccount();
+
+  await db.run(
+    'INSERT INTO users (login, password, role, fullName, departmentId, mustChangePassword) VALUES (?, ?, ?, ?, ?, ?)',
+    'root',
+    hashPassword(password),
+    'root',
+    'Владелец системы',
+    3,
+    mustChangePassword
+  );
+
+  if (!shouldLogCredentials) return;
+
+  if (mustChangePassword) {
+    console.log(
+      `[seed] root: ${password} — сгенерированный пароль, потребуется смена при первом входе`
+    );
+  } else {
+    console.log('[seed] root: пароль взят из переменной окружения ROOT_PASSWORD');
+  }
+}
 
 async function seedDemoData(db) {
   // 1. Демо-подразделения
@@ -36,14 +84,16 @@ async function seedDemoData(db) {
     `);
   }
 
-  // 4. Демо-пользователи
+  // 4. Демо-пользователи (root — со случайным паролем или из ROOT_PASSWORD)
+  await seedRootUser(db);
+
   const demoUsers = [
-    { login: 'root', password: 'root123', role: 'root', fullName: 'Владелец системы', departmentId: 3 },
     { login: 'admin', password: 'admin123', role: 'admin', fullName: 'Администратор Системы', departmentId: 3 },
     { login: 'manager', password: 'manager123', role: 'manager', fullName: 'Иванов Иван Иванович', departmentId: 1 },
     { login: 'user', password: 'user123', role: 'employee', fullName: 'Петров Алексей Сергеевич', departmentId: 2 }
   ];
 
+  let demoUsersCreated = false;
   for (const demo of demoUsers) {
     const exists = await db.get('SELECT id FROM users WHERE login = ?', demo.login);
     if (!exists) {
@@ -51,7 +101,12 @@ async function seedDemoData(db) {
         'INSERT INTO users (login, password, role, fullName, departmentId) VALUES (?, ?, ?, ?, ?)',
         [demo.login, hashPassword(demo.password), demo.role, demo.fullName, demo.departmentId]
       );
+      demoUsersCreated = true;
     }
+  }
+
+  if (demoUsersCreated && shouldLogCredentials) {
+    console.log('[seed] Демо-аккаунты: admin/admin123, manager/manager123, user/user123');
   }
 
   // 5. Демо-поставщики

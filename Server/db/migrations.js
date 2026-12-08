@@ -16,6 +16,12 @@ async function runMigrations(db) {
     'departmentId',
     'INTEGER REFERENCES departments(id) ON DELETE SET NULL'
   );
+  await addColumnIfMissing(
+    db,
+    'users',
+    'mustChangePassword',
+    'INTEGER NOT NULL DEFAULT 0'
+  );
   await addColumnIfMissing(db, 'equipment', 'serialNumber', 'TEXT');
   await addColumnIfMissing(
     db,

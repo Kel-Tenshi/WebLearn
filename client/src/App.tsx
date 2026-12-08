@@ -5,6 +5,7 @@ import { User } from './types';
 import { Navbar } from './components/layout/Navbar';
 import { LoginView } from './components/auth/LoginView';
 import { RegisterView } from './components/auth/RegisterView';
+import { ForcePasswordChange } from './components/auth/ForcePasswordChange';
 import { HomeTab } from './components/home/HomeTab';
 import { EquipmentTab } from './components/equipment/EquipmentTab';
 import { RequestsTab } from './components/requests/RequestsTab';
@@ -87,6 +88,17 @@ function App() {
 
   if (sessionError) {
     return <ErrorView error={sessionError} onRetry={loadSession} />;
+  }
+
+  // Временный пароль (root при первом запуске): пока не сменён — никакой навигации
+  if (user && user.mustChangePassword) {
+    return (
+      <ForcePasswordChange
+        user={user}
+        onChanged={() => setUser({ ...user, mustChangePassword: false })}
+        onLogout={handleLogout}
+      />
+    );
   }
 
   return (

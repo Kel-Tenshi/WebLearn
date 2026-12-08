@@ -83,7 +83,7 @@ module.exports = {
 
       if (!result.changes) return null;
       return await getDb().get(
-        `SELECT id, login, role, fullName, departmentId FROM ${TABLE_NAME} WHERE id = ?`,
+        `SELECT id, login, role, fullName, departmentId, mustChangePassword FROM ${TABLE_NAME} WHERE id = ?`,
         id
       );
     } catch (error) {
@@ -96,7 +96,7 @@ module.exports = {
   getUserById: async (id) => {
     try {
       return await getDb().get(
-        `SELECT id, login, role, fullName, departmentId FROM ${TABLE_NAME} WHERE id = ?`,
+        `SELECT id, login, role, fullName, departmentId, mustChangePassword FROM ${TABLE_NAME} WHERE id = ?`,
         id
       );
     } catch (error) {
@@ -116,6 +116,20 @@ module.exports = {
       return result.changes;
     } catch (error) {
       console.error('db/users updateUserPassword:', error);
+      throw error;
+    }
+  },
+
+  // Снять флаг принудительной смены пароля (после успешной смены)
+  clearMustChangePassword: async (id) => {
+    try {
+      const result = await getDb().run(
+        `UPDATE ${TABLE_NAME} SET mustChangePassword = 0 WHERE id = ?`,
+        id
+      );
+      return result.changes;
+    } catch (error) {
+      console.error('db/users clearMustChangePassword:', error);
       throw error;
     }
   },

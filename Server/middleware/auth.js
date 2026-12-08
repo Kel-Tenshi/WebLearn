@@ -7,6 +7,34 @@ const {
   ACCESS_COOKIE_MAX_AGE
 } = require('../constants');
 
+// Маршруты, доступные пользователю, которому нужно сменить пароль.
+// Всё остальное — 403 PASSWORD_CHANGE_REQUIRED (logout/refresh/login публичные).
+const PASSWORD_CHANGE_ALLOWED = [
+  ['GET', '/user/me'],
+  ['PATCH', '/user/me'],
+  ['PATCH', '/user/me/password']
+];
+
+function isPasswordChangeAllowed(req) {
+  const path = (req.originalUrl || req.url || '').split('?')[0].replace(/\/+$/, '') || '/';
+  return PASSWORD_CHANGE_ALLOWED.some(
+    ([method, allowedPath]) => req.method === method && path === allowedPath
+  );
+}
+
+// Возвращает true, если запрос уже отклонён (ответ отправлен)
+function denyIfPasswordChangeRequired(req, res, user) {
+  if (!user.mustChangePassword || isPasswordChangeAllowed(req)) {
+    return false;
+  }
+
+  res.status(403).json({
+    message: 'Сначала смените пароль, выданный при первом запуске',
+    code: 'PASSWORD_CHANGE_REQUIRED'
+  });
+  return true;
+}
+
 async function authMiddleware(req, res, next) {
   try {
     const accessToken = req.cookies[COOKIE_ACCESS_NAME];
@@ -29,6 +57,8 @@ async function authMiddleware(req, res, next) {
           res.clearCookie(COOKIE_REFRESH_NAME);
           return res.status(401).json({ message: 'Пользователь не найден' });
         }
+
+        if (denyIfPasswordChangeRequired(req, res, currentUser)) return;
 
         req.userId = currentUser.id;
         req.userLogin = currentUser.login;
@@ -58,6 +88,8 @@ async function authMiddleware(req, res, next) {
     if (!user) {
       return res.status(401).json({ message: 'Пользователь не найден' });
     }
+
+    if (denyIfPasswordChangeRequired(req, res, user)) return;
 
     // Автоматически перевыпускаем Access Token в куку
     const newAccessToken = generateAccessToken(user);

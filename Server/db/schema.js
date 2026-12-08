@@ -38,7 +38,8 @@ async function createSchema(db) {
       password TEXT NOT NULL,
       role TEXT DEFAULT 'employee',
       fullName TEXT,
-      departmentId INTEGER REFERENCES departments(id) ON DELETE SET NULL
+      departmentId INTEGER REFERENCES departments(id) ON DELETE SET NULL,
+      mustChangePassword INTEGER NOT NULL DEFAULT 0
     )
   `);
 

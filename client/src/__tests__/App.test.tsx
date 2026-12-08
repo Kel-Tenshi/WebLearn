@@ -41,4 +41,24 @@ describe('App', () => {
 
     expect(await screen.findByText('Ошибка сервера')).toBeInTheDocument();
   });
+
+  test('для временного пароля показывает экран смены пароля вместо навигации', async () => {
+    (userApi.getMe as jest.Mock).mockResolvedValue({
+      id: 1,
+      login: 'root',
+      role: 'root',
+      mustChangePassword: true,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Смена пароля' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Авторизация')).not.toBeInTheDocument();
+  });
 });

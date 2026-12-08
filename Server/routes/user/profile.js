@@ -5,7 +5,8 @@ const {
   getUserById,
   getUserWithPasswordById,
   updateUserPassword,
-  updateUserProfile
+  updateUserProfile,
+  clearMustChangePassword
 } = require('../../db/users');
 const { getDepartmentById } = require('../../db/departments');
 const { deleteByUserId, saveRefreshToken } = require('../../db/tokens');
@@ -24,7 +25,7 @@ router.get('/me', authMiddleware, async (req, res) => {
       return res.status(401).json({ message: 'Пользователь не авторизован' });
     }
 
-    res.status(200).json(user);
+    res.status(200).json({ ...user, mustChangePassword: Boolean(user.mustChangePassword) });
   } catch (error) {
     res.status(500).json({ message: 'Ошибка при получении профиля' });
   }
@@ -57,7 +58,7 @@ router.patch('/me', authMiddleware, async (req, res) => {
       return res.status(404).json({ message: 'Пользователь не найден' });
     }
 
-    res.json(updated);
+    res.json({ ...updated, mustChangePassword: Boolean(updated.mustChangePassword) });
   } catch (error) {
     res.status(500).json({ message: 'Ошибка при обновлении профиля' });
   }
@@ -82,6 +83,8 @@ router.patch('/me/password', authMiddleware, async (req, res) => {
     }
 
     await updateUserPassword(req.userId, String(newPassword));
+    // Если пароль был временным (root при первом запуске) — снимаем флаг
+    await clearMustChangePassword(req.userId);
 
     // Отзываем все refresh-токены, кроме текущего, чтобы сменить пароль
     // на всех остальных устройствах.
