@@ -1,9 +1,37 @@
-// Секреты для подписи JWT.
-// Вынесены в отдельный файл, чтобы не держать их в общем constants.js.
-// Для учебного проекта хранятся здесь; в реальном проекте их место — переменные окружения.
+// Секреты для подписи JWT берутся только из переменных окружения.
+// - production: обе переменные обязательны, иначе — ошибка старта.
+// - development/test: при отсутствии переменной генерируется случайный секрет
+//   на процесс (сессии сбрасываются после перезапуска), в консоль — предупреждение.
+const crypto = require('crypto');
+
+const isProduction = process.env.NODE_ENV === 'production';
+const isTest = process.env.NODE_ENV === 'test';
+
+function readSecret(name) {
+  const value = process.env[name];
+
+  if (typeof value === 'string' && value.trim() !== '') {
+    return value.trim();
+  }
+
+  if (isProduction) {
+    throw new Error(
+      `Не задана переменная окружения ${name}. В production секреты JWT обязательны: ` +
+        'создайте .env на основе .env.example или передайте переменные окружения.'
+    );
+  }
+
+  if (!isTest) {
+    console.warn(
+      `[secrets] ${name} не задана: сгенерирован случайный секрет на этот запуск. ` +
+        'Сессии сбросятся после перезапуска; задайте секреты в .env (см. .env.example).'
+    );
+  }
+
+  return crypto.randomBytes(32).toString('hex');
+}
+
 module.exports = {
-  JWT_ACCESS_SECRET:
-    '486ed345c4fa688cd7d88af4c5755fdadccb42763c3df37078487932eec044e0a4f745be9f599eb7b26b7e7ed1796d1a',
-  JWT_REFRESH_SECRET:
-    '357a6d5d3944dcc8506cec41e16a4c1425b65fbc9f51920ae82ee80090b93272d2ae3d92a405ae1b3a37efdf0f9412a7'
+  JWT_ACCESS_SECRET: readSecret('JWT_ACCESS_SECRET'),
+  JWT_REFRESH_SECRET: readSecret('JWT_REFRESH_SECRET')
 };
