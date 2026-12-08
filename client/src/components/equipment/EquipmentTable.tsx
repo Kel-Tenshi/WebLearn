@@ -47,15 +47,15 @@ export const EquipmentTable: React.FC<Props> = ({
           ) : (
             items.map((item) => (
               <tr key={item.id}>
-                <td className="cell-nowrap"><code>{item.invNumber}</code></td>
-                <td className="cell-nowrap">{item.serialNumber || '—'}</td>
-                <td><b>{item.name}</b></td>
-                <td>{item.categoryName || '—'}</td>
-                <td>{item.locationName || '—'}</td>
-                <td className="cell-nowrap">{item.purchaseCost ? `${item.purchaseCost.toLocaleString()} ₽` : '—'}</td>
-                <td><StatusBadge status={item.status} /></td>
+                <td className="cell-nowrap" data-label="Инв. №"><code>{item.invNumber}</code></td>
+                <td className="cell-nowrap" data-label="Серийный №">{item.serialNumber || '—'}</td>
+                <td data-label="Наименование"><b>{item.name}</b></td>
+                <td data-label="Категория">{item.categoryName || '—'}</td>
+                <td data-label="Локация">{item.locationName || '—'}</td>
+                <td className="cell-nowrap" data-label="Стоимость">{item.purchaseCost ? `${item.purchaseCost.toLocaleString()} ₽` : '—'}</td>
+                <td data-label="Статус"><StatusBadge status={item.status} /></td>
                 {canManage && (
-                  <td>
+                  <td data-label="Действия">
                     <div className="table-actions">
                       <button
                         type="button"

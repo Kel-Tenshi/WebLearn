@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { FormErrors } from '../utils/validation';
 
@@ -9,6 +9,7 @@ export function useForm<T extends object>(
   validate?: Validator<T>
 ) {
   const [values, setValues] = useState<T>(initialValues);
+  const [baseline, setBaseline] = useState<T>(initialValues);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -19,11 +20,13 @@ export function useForm<T extends object>(
 
   const replace = useCallback((next: T) => {
     setValues(next);
+    setBaseline(next);
     setErrors({});
   }, []);
 
   const reset = useCallback(() => {
     setValues(initialValues);
+    setBaseline(initialValues);
     setErrors({});
   }, [initialValues]);
 
@@ -50,10 +53,16 @@ export function useForm<T extends object>(
     [validateNow, values]
   );
 
+  const isDirty = useMemo(
+    () => JSON.stringify(values) !== JSON.stringify(baseline),
+    [values, baseline]
+  );
+
   return {
     values,
     errors,
     submitting,
+    isDirty,
     setValue,
     setErrors,
     replace,

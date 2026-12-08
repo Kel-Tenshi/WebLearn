@@ -1,4 +1,4 @@
-import { ApiError, request } from './http';
+import { ApiError, request } from '../../api/http';
 
 function jsonResponse(status: number, body: unknown) {
   return {

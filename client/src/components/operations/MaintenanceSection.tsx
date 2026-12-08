@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Equipment, MaintenanceLog, MaintenanceType } from '../../types';
 import { FormField } from '../ui/FormField';
 import { StatusBadge } from '../ui/StatusBadge';
@@ -6,7 +6,9 @@ import { StatusActions } from '../ui/StatusActions';
 import { SortHeader } from '../ui/SortHeader';
 import { ListToolbar } from '../ui/ListToolbar';
 import { Pagination } from '../ui/Pagination';
+import { Modal } from '../ui/Modal';
 import { useForm } from '../../hooks/useForm';
+import { useModalForm } from '../../hooks/useModalForm';
 import { useTableControls } from '../../hooks/useTableControls';
 import { collect, maxTextLength, nonNegativeNumber } from '../../utils/validation';
 import { getStatusActions } from '../../config/statusMachine';
@@ -56,8 +58,17 @@ export const MaintenanceSection: React.FC<Props> = ({
   onCreate,
   onStatusChange,
 }) => {
-  const { values, errors, submitting, setValue, reset, submit } =
+  const { values, errors, submitting, isDirty, setValue, reset, submit } =
     useForm<FormState>(EMPTY_FORM, validateMaintenance);
+  const modal = useModalForm();
+
+  useEffect(() => {
+    modal.setDirty(isDirty);
+  }, [isDirty, modal.setDirty]);
+
+  useEffect(() => {
+    if (!modal.open) reset();
+  }, [modal.open, reset]);
 
   const typeOptions = toOptions(MAINTENANCE_TYPES);
   const statusOptions = toOptions(MAINTENANCE_STATUSES);
@@ -106,6 +117,7 @@ export const MaintenanceSection: React.FC<Props> = ({
         performer: current.performer.trim() || undefined,
         description: current.description.trim() || undefined,
       });
+      modal.closeModal();
       reset();
     } catch {
       // Ошибку уже показал родительский компонент
@@ -115,9 +127,14 @@ export const MaintenanceSection: React.FC<Props> = ({
   return (
     <>
       {canManage && (
-        <form onSubmit={handleSubmit} className="form-card" noValidate>
-          <h3>Назначить ТО / Ремонт</h3>
-          <div className="form-row">
+        <Modal
+          open={modal.open}
+          title="Назначить ТО / Ремонт"
+          onClose={modal.requestClose}
+          className="modal-form-dialog"
+        >
+          <form onSubmit={handleSubmit} className="modal-form" noValidate>
+            <div className="form-row">
             <FormField label="Оборудование" error={errors.equipmentId}>
               <select
                 value={values.equipmentId}
@@ -167,10 +184,18 @@ export const MaintenanceSection: React.FC<Props> = ({
                 onChange={(e) => setValue('description', e.target.value)}
               />
             </FormField>
+            </div>
 
-            <button type="submit" className="primary" disabled={submitting}>Назначить</button>
-          </div>
-        </form>
+            <div className="modal-form-actions">
+              <button type="button" onClick={modal.requestClose} disabled={submitting}>
+                Отмена
+              </button>
+              <button type="submit" className="primary" disabled={submitting}>
+                Назначить
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
 
       <ListToolbar
@@ -179,6 +204,13 @@ export const MaintenanceSection: React.FC<Props> = ({
         placeholder="Найти работу по оборудованию, исполнителю, виду работ…"
         hasActiveFilters={controls.hasActiveFilters}
         onReset={controls.resetFilters}
+        action={
+          canManage ? (
+            <button type="button" className="primary" onClick={modal.openModal}>
+              Назначить ТО
+            </button>
+          ) : undefined
+        }
         filters={[
           {
             key: 'type',
@@ -219,15 +251,15 @@ export const MaintenanceSection: React.FC<Props> = ({
             ) : (
               controls.items.map((item) => (
                 <tr key={item.id}>
-                  <td className="cell-nowrap">{item.id}</td>
-                  <td>{item.invNumber} ({item.equipmentName})</td>
-                  <td>{item.maintenanceType}</td>
-                  <td>{displayPerson(item.performerName, item.performer)}</td>
-                  <td className="cell-nowrap">{item.cost.toLocaleString()} ₽</td>
-                  <td className="cell-nowrap">{item.startDate}</td>
-                  <td><StatusBadge status={item.status} /></td>
+                  <td className="cell-nowrap" data-label="ID">{item.id}</td>
+                  <td data-label="Оборудование">{item.invNumber} ({item.equipmentName})</td>
+                  <td data-label="Вид работ">{item.maintenanceType}</td>
+                  <td data-label="Исполнитель">{displayPerson(item.performerName, item.performer)}</td>
+                  <td className="cell-nowrap" data-label="Стоимость">{item.cost.toLocaleString()} ₽</td>
+                  <td className="cell-nowrap" data-label="Дата">{item.startDate}</td>
+                  <td data-label="Статус"><StatusBadge status={item.status} /></td>
                   {canManage && (
-                    <td>
+                    <td data-label="Действия">
                       <StatusActions
                         actions={getStatusActions('maintenance', item.status)}
                         onChange={(status) => onStatusChange(item.id, status)}

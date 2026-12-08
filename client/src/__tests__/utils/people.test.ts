@@ -1,4 +1,4 @@
-import { displayPerson } from './people';
+import { displayPerson } from '../../utils/people';
 
 describe('displayPerson', () => {
   test('предпочитает ФИО', () => {

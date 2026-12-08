@@ -17,6 +17,7 @@ interface Props {
   filters?: ToolbarFilter[];
   hasActiveFilters?: boolean;
   onReset?: () => void;
+  action?: React.ReactNode;
 }
 
 export const ListToolbar: React.FC<Props> = ({
@@ -26,6 +27,7 @@ export const ListToolbar: React.FC<Props> = ({
   filters = [],
   hasActiveFilters = false,
   onReset,
+  action,
 }) => (
   <div className="list-toolbar">
     <div className="list-search">
@@ -62,5 +64,7 @@ export const ListToolbar: React.FC<Props> = ({
         Сбросить
       </button>
     )}
+
+    {action && <div className="list-action">{action}</div>}
   </div>
 );

@@ -1,11 +1,11 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import App from './App';
-import { ApiError, userApi } from './api';
+import App from '../App';
+import { ApiError, userApi } from '../api';
 
-jest.mock('./api', () => {
-  const actual = jest.requireActual('./api');
+jest.mock('../api', () => {
+  const actual = jest.requireActual('../api');
 
   return {
     ...actual,

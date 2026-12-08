@@ -1,8 +1,8 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { RequestsTable } from './RequestsTable';
-import { RequestItem } from '../../types';
+import { RequestsTable } from '../../../components/requests/RequestsTable';
+import { RequestItem } from '../../../types';
 
 const baseRequest: RequestItem = {
   id: 1,

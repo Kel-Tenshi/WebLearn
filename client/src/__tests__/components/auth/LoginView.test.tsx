@@ -2,16 +2,16 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { LoginView } from './LoginView';
+import { LoginView } from '../../../components/auth/LoginView';
 
-jest.mock('../../api', () => ({
+jest.mock('../../../api', () => ({
   authApi: {
     login: jest.fn(),
   },
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { authApi } = require('../../api');
+const { authApi } = require('../../../api');
 
 function renderLogin(onSuccess = jest.fn()) {
   const utils = render(

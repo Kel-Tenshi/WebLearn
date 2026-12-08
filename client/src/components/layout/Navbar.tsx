@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, UserRound } from 'lucide-react';
+import { LogOut, Menu, UserRound, X } from 'lucide-react';
 import { User } from '../../types';
 import { ThemeSwitcher } from '../ui/ThemeSwitcher';
 import { isAdminRole, roleLabel } from '../../utils/roles';
@@ -13,6 +13,35 @@ interface Props {
 export const Navbar: React.FC<Props> = ({ user, onLogout }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Меню закрывается при любом переходе, в том числе на текущий раздел
+  const go = (path: string) => {
+    setMenuOpen(false);
+    navigate(path);
+  };
+
+  // Esc закрывает открытое меню; при переходе на десктопную ширину оно тоже не нужно
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 768) setMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [menuOpen]);
+
+  // Переход вне меню (назад/вперёд в браузере, редирект) тоже закрывает меню
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   const displayName = user.fullName || user.login;
   const role = roleLabel(user.role);
@@ -37,16 +66,27 @@ export const Navbar: React.FC<Props> = ({ user, onLogout }) => {
   }
 
   return (
-    <header className="topbar">
-      <button className="brand" onClick={() => navigate('/')} title="На главную">
+    <header className={`topbar${menuOpen ? ' menu-open' : ''}`}>
+      <button className="brand" onClick={() => go('/')} title="На главную">
         АСУ Оборудование
       </button>
-      <nav className="tabs">
+      <button
+        type="button"
+        className="menu-toggle"
+        aria-expanded={menuOpen}
+        aria-controls="topbar-nav"
+        aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+        title={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+      </button>
+      <nav className="tabs" id="topbar-nav">
         {tabs.map((tab) => (
           <button
             key={tab.path}
             className={tab.active ? 'active' : ''}
-            onClick={() => navigate(tab.path)}
+            onClick={() => go(tab.path)}
           >
             {tab.label}
           </button>
@@ -57,7 +97,7 @@ export const Navbar: React.FC<Props> = ({ user, onLogout }) => {
         <button
           type="button"
           className="profile-user"
-          onClick={() => navigate('/profile')}
+          onClick={() => go('/profile')}
           title="Открыть профиль"
           aria-label="Открыть профиль"
         >

@@ -2,24 +2,24 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { RegisterView } from './RegisterView';
+import { RegisterView } from '../../../components/auth/RegisterView';
 
-jest.mock('../../api', () => ({
+jest.mock('../../../api', () => ({
   authApi: {
     register: jest.fn(),
     login: jest.fn(),
   },
 }));
 
-jest.mock('../../hooks/usePasswordStrength', () => ({
+jest.mock('../../../hooks/usePasswordStrength', () => ({
   usePasswordStrength: jest.fn(),
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { usePasswordStrength } = require('../../hooks/usePasswordStrength');
+const { usePasswordStrength } = require('../../../hooks/usePasswordStrength');
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { authApi } = require('../../api');
+const { authApi } = require('../../../api');
 
 function renderRegister(onSuccess = jest.fn()) {
   const utils = render(

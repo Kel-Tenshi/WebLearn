@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { LocationsCard } from './LocationsCard';
+import { LocationsCard } from '../../../components/directory/LocationsCard';
 
 const departments = [
   { id: 1, name: 'Производственный цех №1', code: 'DEP-PROD1' },

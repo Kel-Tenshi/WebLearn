@@ -6,6 +6,12 @@ body {
   font-size: 14px;
 }
 
+/* Полоса прокрутки в цветах темы: иначе в Chromium overlay-скроллбар
+   (Helium/флаг Overlay Scrollbars) рисуется светлым и наезжает на контент */
+html {
+  scrollbar-color: var(--line-strong) transparent;
+}
+
 .topbar {
   position: sticky;
   top: 0;
@@ -33,6 +39,24 @@ body {
 
 .brand:hover {
   opacity: 0.85;
+}
+
+/* Кнопка меню: скрыта на десктопе, появляется в мобильной раскладке */
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--topbar-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--topbar-ink);
+}
+
+.menu-toggle:hover {
+  background: var(--topbar-hover);
 }
 
 .tabs {
@@ -104,7 +128,7 @@ body {
 /* Профиль пользователя */
 .profile-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   align-items: start;
   gap: 16px;
 }
@@ -591,10 +615,7 @@ button.danger-solid:hover {
 /* Модальные окна */
 .modal-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
   background: var(--overlay);
   backdrop-filter: blur(2px);
   display: flex;
@@ -607,18 +628,38 @@ button.danger-solid:hover {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 24px;
-  width: 360px;
+  width: 520px;
   max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
   box-shadow: var(--shadow-lg);
-  text-align: center;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-.modal-dialog h3 {
-  margin-top: 0;
-  margin-bottom: 12px;
-  font-size: 16px;
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 0;
+}
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 17px;
   color: var(--ink);
+}
+
+.modal-close {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.modal-body {
+  padding: 18px 24px 24px;
+  overflow-y: auto;
 }
 
 .modal-dialog p {
@@ -629,8 +670,23 @@ button.danger-solid:hover {
   word-break: break-word;
 }
 
-.modal-dialog button {
-  min-width: 90px;
+.modal-form-dialog {
+  width: 720px;
+}
+
+.modal-form {
+  margin: 0;
+}
+
+.modal-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.modal-form-actions button {
+  min-width: 110px;
 }
 
 /* Диалог подтверждения */
@@ -680,4 +736,110 @@ button.danger-solid:hover {
 
 .modal-actions button {
   min-width: 96px;
+}
+
+@media (max-width: 640px) {
+  .modal-dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .modal-head {
+    padding: 16px 16px 0;
+  }
+
+  .modal-body {
+    padding: 14px 16px 16px;
+  }
+
+  .modal-actions,
+  .modal-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .modal-actions button,
+  .modal-form-actions button {
+    width: 100%;
+  }
+
+  .confirm-dialog {
+    width: auto;
+    height: auto;
+    max-height: calc(100vh - 32px);
+    margin: 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+}
+
+/* Мобильная шапка: гамбургер, вкладки и профиль в выпадающем меню */
+@media (max-width: 768px) {
+  .topbar {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .tab-container {
+    margin: 12px auto;
+    padding: 0 12px;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+
+  .tabs,
+  .profile {
+    display: none;
+  }
+
+  .topbar.menu-open .tabs,
+  .topbar.menu-open .profile {
+    display: flex;
+    flex-basis: 100%;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+
+  .topbar.menu-open .tabs {
+    padding-top: 8px;
+    border-top: 1px solid var(--topbar-line);
+  }
+
+  .topbar.menu-open .profile {
+    padding-top: 4px;
+  }
+
+  .tabs button {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 12px;
+    text-align: left;
+    font-size: 15px;
+  }
+
+  .profile button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: flex-start;
+    padding: 10px 12px;
+  }
+
+  .profile .theme-switcher {
+    align-self: flex-start;
+  }
+
+  .profile .theme-switcher button {
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+  }
 }

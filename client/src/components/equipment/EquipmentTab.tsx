@@ -9,8 +9,10 @@ import { EquipmentTable } from './EquipmentTable';
 import { ListToolbar } from '../ui/ListToolbar';
 import { Pagination } from '../ui/Pagination';
 import { Loading } from '../ui/Loading';
+import { Modal } from '../ui/Modal';
 import { ErrorView } from '../layout/ErrorView';
 import { isManagerRole } from '../../utils/roles';
+import { useModalForm } from '../../hooks/useModalForm';
 import { EQUIPMENT_STATUSES, toOptions } from '../../config/lists';
 
 export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
@@ -19,6 +21,7 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
   const { list, categories, locations, loading, error, reload, create, update, remove } = useEquipment();
 
   const [editingItem, setEditingItem] = useState<Equipment | null>(null);
+  const form = useModalForm();
 
   const canManage = isManagerRole(user.role);
 
@@ -77,15 +80,32 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
       if (editingItem) {
         await update(editingItem.id, data);
         showAlert('Оборудование успешно обновлено', 'success');
-        setEditingItem(null);
       } else {
         await create(data);
         showAlert('Оборудование успешно добавлено в реестр', 'success');
       }
+      form.closeModal();
+      setEditingItem(null);
       await reload();
     } catch (error) {
       showApiError(error);
       throw error;
+    }
+  };
+
+  const openCreate = () => {
+    setEditingItem(null);
+    form.openModal();
+  };
+
+  const openEdit = (item: Equipment) => {
+    setEditingItem(item);
+    form.openModal();
+  };
+
+  const requestClose = async () => {
+    if (await form.requestClose()) {
+      setEditingItem(null);
     }
   };
 
@@ -132,22 +152,19 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
     <div className="tab-container">
       <h2>Оборудование</h2>
 
-      {canManage && (
-        <EquipmentForm
-          categories={categories}
-          locations={locations}
-          editingItem={editingItem}
-          onSubmit={handleSave}
-          onCancel={() => setEditingItem(null)}
-        />
-      )}
-
       <ListToolbar
         search={controls.search}
         onSearchChange={controls.setSearch}
         placeholder="Найти оборудование по номеру, названию, категории…"
         hasActiveFilters={controls.hasActiveFilters}
         onReset={controls.resetFilters}
+        action={
+          canManage ? (
+            <button type="button" className="primary" onClick={openCreate}>
+              Добавить оборудование
+            </button>
+          ) : undefined
+        }
         filters={[
           {
             key: 'status',
@@ -176,7 +193,7 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
       <EquipmentTable
         items={controls.items}
         canManage={canManage}
-        onEdit={setEditingItem}
+        onEdit={openEdit}
         onDelete={handleDelete}
         sortKey={controls.sortKey}
         sortDir={controls.sortDir}
@@ -194,6 +211,24 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
         onPageChange={controls.setPage}
         onPageSizeChange={controls.setPageSize}
       />
+
+      {canManage && (
+        <Modal
+          open={form.open}
+          title={editingItem ? 'Редактировать оборудование' : 'Добавить оборудование'}
+          onClose={requestClose}
+          className="modal-form-dialog"
+        >
+          <EquipmentForm
+            categories={categories}
+            locations={locations}
+            editingItem={editingItem}
+            onSubmit={handleSave}
+            onCancel={requestClose}
+            onDirtyChange={form.setDirty}
+          />
+        </Modal>
+      )}
     </div>
   );
 };

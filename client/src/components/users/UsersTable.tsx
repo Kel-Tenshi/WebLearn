@@ -63,10 +63,10 @@ export const UsersTable: React.FC<Props> = ({
 
           return (
             <tr key={user.id}>
-              <td className="cell-nowrap">{user.id}</td>
-              <td className="cell-nowrap"><b>{user.login}</b></td>
-              <td>{user.fullName || '—'}</td>
-              <td>
+              <td className="cell-nowrap" data-label="ID">{user.id}</td>
+              <td className="cell-nowrap" data-label="Логин"><b>{user.login}</b></td>
+              <td data-label="ФИО">{user.fullName || '—'}</td>
+              <td data-label="Роль">
                 {editable ? (
                   <select
                     value={user.role}
@@ -86,7 +86,7 @@ export const UsersTable: React.FC<Props> = ({
                   </span>
                 )}
               </td>
-              <td>
+              <td data-label="Действия">
                 {editable && (
                   <button className="danger" onClick={() => onDelete(user.id)}>
                     Удалить

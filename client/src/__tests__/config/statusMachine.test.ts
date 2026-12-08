@@ -3,7 +3,7 @@ import {
   getStatusActions,
   getStatusTone,
   EQUIPMENT_INITIAL_STATUSES,
-} from './statusMachine';
+} from '../../config/statusMachine';
 
 describe('клиентская статус-машина', () => {
   test('переходы заявок', () => {

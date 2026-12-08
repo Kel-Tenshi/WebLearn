@@ -1,12 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
-import { PASSWORD_STRENGTH_DELAY, usePasswordStrength } from './usePasswordStrength';
+import { PASSWORD_STRENGTH_DELAY, usePasswordStrength } from '../../hooks/usePasswordStrength';
 
-jest.mock('../utils/passwordStrength', () => ({
+jest.mock('../../utils/passwordStrength', () => ({
   getPasswordStrength: jest.fn(),
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { getPasswordStrength } = require('../utils/passwordStrength');
+const { getPasswordStrength } = require('../../utils/passwordStrength');
 
 // resetMocks в конфиге react-scripts сбрасывает реализацию перед каждым тестом
 const strengthFor = (password: string) => ({

@@ -1,9 +1,9 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ProfileTab } from './ProfileTab';
+import { ProfileTab } from '../../../components/profile/ProfileTab';
 
-jest.mock('../../api', () => ({
+jest.mock('../../../api', () => ({
   userApi: {
     updateProfile: jest.fn(),
     changePassword: jest.fn(),
@@ -14,7 +14,7 @@ jest.mock('../../api', () => ({
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { userApi, directoryApi } = require('../../api');
+const { userApi, directoryApi } = require('../../../api');
 
 const user = {
   id: 5,

@@ -1,8 +1,8 @@
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { UsersTable } from './UsersTable';
-import { User } from '../../types';
+import { UsersTable } from '../../../components/users/UsersTable';
+import { User } from '../../../types';
 
 const users: User[] = [
   { id: 1, login: 'root', role: 'root', fullName: 'Владелец системы' },

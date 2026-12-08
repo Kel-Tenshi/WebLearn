@@ -1,14 +1,14 @@
 import React from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { DirectoryTab } from './DirectoryTab';
+import { DirectoryTab } from '../../../components/directory/DirectoryTab';
 
-jest.mock('../../hooks/useDirectory', () => ({
+jest.mock('../../../hooks/useDirectory', () => ({
   useDirectory: jest.fn(),
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { useDirectory } = require('../../hooks/useDirectory');
+const { useDirectory } = require('../../../hooks/useDirectory');
 
 const manager = { id: 3, login: 'manager', role: 'manager' as const, fullName: 'Менеджер' };
 

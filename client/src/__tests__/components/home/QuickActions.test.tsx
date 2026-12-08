@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Package, Plus } from 'lucide-react';
-import { QuickActions } from './QuickActions';
+import { QuickActions } from '../../../components/home/QuickActions';
 
 describe('QuickActions', () => {
   test('выводит ролевые действия ссылками', () => {

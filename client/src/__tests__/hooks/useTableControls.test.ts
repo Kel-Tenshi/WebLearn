@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { useTableControls } from './useTableControls';
+import { useTableControls } from '../../hooks/useTableControls';
 
 interface Row {
   id: number;

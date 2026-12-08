@@ -1,5 +1,5 @@
-import { ApiError } from '../api/http';
-import { describeError, describeStatus } from './apiErrors';
+import { ApiError } from '../../api/http';
+import { describeError, describeStatus } from '../../utils/apiErrors';
 
 describe('apiErrors', () => {
   test('describeStatus знает распространённые коды', () => {

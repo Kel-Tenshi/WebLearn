@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Equipment, RequestItem, RequestPriority, RequestType } from '../../types';
 import { FormField } from '../ui/FormField';
 import { useForm } from '../../hooks/useForm';
@@ -13,6 +13,8 @@ interface Props {
   equipment: Equipment[];
   canManage: boolean;
   onSubmit: (data: Partial<RequestItem>) => Promise<void>;
+  onCancel: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 interface FormState {
@@ -44,9 +46,19 @@ const validateRequest = (values: FormState) =>
     applicant: maxTextLength(values.applicant, 120, 'Заявитель не должен превышать 120 символов'),
   });
 
-export const RequestForm: React.FC<Props> = ({ equipment, canManage, onSubmit }) => {
-  const { values, errors, submitting, setValue, reset, submit } =
+export const RequestForm: React.FC<Props> = ({
+  equipment,
+  canManage,
+  onSubmit,
+  onCancel,
+  onDirtyChange,
+}) => {
+  const { values, errors, submitting, isDirty, setValue, reset, submit } =
     useForm<FormState>(EMPTY_FORM, validateRequest);
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   const handleSubmit = submit(async (current) => {
     try {
@@ -63,8 +75,7 @@ export const RequestForm: React.FC<Props> = ({ equipment, canManage, onSubmit })
   });
 
   return (
-    <form onSubmit={handleSubmit} className="form-card" noValidate>
-      <h3>Новая заявка</h3>
+    <form onSubmit={handleSubmit} className="modal-form" noValidate>
       <div className="form-row">
         <select
           value={values.type}
@@ -115,8 +126,15 @@ export const RequestForm: React.FC<Props> = ({ equipment, canManage, onSubmit })
             />
           </FormField>
         )}
+      </div>
 
-        <button type="submit" className="primary" disabled={submitting}>Подать заявку</button>
+      <div className="modal-form-actions">
+        <button type="button" onClick={onCancel} disabled={submitting}>
+          Отмена
+        </button>
+        <button type="submit" className="primary" disabled={submitting}>
+          Подать заявку
+        </button>
       </div>
     </form>
   );

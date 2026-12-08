@@ -164,13 +164,13 @@ export const AuditsCard: React.FC<Props> = ({
             ) : (
               controls.items.map((item) => (
                 <tr key={item.id}>
-                  <td className="cell-nowrap">{item.id}</td>
-                  <td className="cell-nowrap">{item.auditDate}</td>
-                  <td>{item.locationName}</td>
-                  <td>{displayPerson(item.auditorName, item.auditor)}</td>
-                  <td><StatusBadge status={item.status} /></td>
+                  <td className="cell-nowrap" data-label="ID">{item.id}</td>
+                  <td className="cell-nowrap" data-label="Дата">{item.auditDate}</td>
+                  <td data-label="Локация">{item.locationName}</td>
+                  <td data-label="Аудитор">{displayPerson(item.auditorName, item.auditor)}</td>
+                  <td data-label="Статус"><StatusBadge status={item.status} /></td>
                   {canManage && (
-                    <td>
+                    <td data-label="Действия">
                       <StatusActions
                         actions={getStatusActions('audit', item.status)}
                         onChange={(status) => onStatusChange(item.id, status)}

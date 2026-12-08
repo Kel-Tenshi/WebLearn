@@ -65,15 +65,15 @@ export const RequestsTable: React.FC<Props> = ({
           ) : (
             requests.map((request) => (
               <tr key={request.id}>
-                <td className="cell-nowrap">{request.id}</td>
-                <td className="cell-nowrap">{(request.createdAt || '').slice(0, 16)}</td>
-                <td>{request.type}</td>
-                <td><b>{request.title}</b></td>
-                <td>{request.invNumber ? `${request.invNumber} (${request.equipmentName})` : '—'}</td>
-                <td>{displayPerson(request.applicantName, request.applicant)}</td>
-                <td><span className="badge">{request.priority}</span></td>
-                <td><StatusBadge status={request.status} /></td>
-                <td>
+                <td className="cell-nowrap" data-label="№">{request.id}</td>
+                <td className="cell-nowrap" data-label="Дата">{(request.createdAt || '').slice(0, 16)}</td>
+                <td data-label="Тип">{request.type}</td>
+                <td data-label="Тема"><b>{request.title}</b></td>
+                <td data-label="Оборудование">{request.invNumber ? `${request.invNumber} (${request.equipmentName})` : '—'}</td>
+                <td data-label="Заявитель">{displayPerson(request.applicantName, request.applicant)}</td>
+                <td data-label="Приоритет"><span className="badge">{request.priority}</span></td>
+                <td data-label="Статус"><StatusBadge status={request.status} /></td>
+                <td data-label="Действия">
                   <StatusActions
                     actions={getActions(request)}
                     onChange={(status) => onStatusChange(request.id, status as RequestStatus)}

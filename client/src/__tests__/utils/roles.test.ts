@@ -1,4 +1,4 @@
-import { isAdminRole, isManagerRole, roleLabel } from './roles';
+import { isAdminRole, isManagerRole, roleLabel } from '../../utils/roles';
 
 describe('roles', () => {
   test('isManagerRole: manager и выше', () => {

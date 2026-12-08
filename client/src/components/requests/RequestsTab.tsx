@@ -8,8 +8,10 @@ import { RequestsTable } from './RequestsTable';
 import { ListToolbar } from '../ui/ListToolbar';
 import { Pagination } from '../ui/Pagination';
 import { Loading } from '../ui/Loading';
+import { Modal } from '../ui/Modal';
 import { ErrorView } from '../layout/ErrorView';
 import { isManagerRole } from '../../utils/roles';
+import { useModalForm } from '../../hooks/useModalForm';
 import { displayPerson } from '../../utils/people';
 import {
   PRIORITY_RANK,
@@ -25,6 +27,7 @@ export const RequestsTab: React.FC<{ user: User }> = ({ user }) => {
   const { requests, equipment, loading, error, reload, create, updateStatus } = useRequests();
 
   const canManage = isManagerRole(user.role);
+  const form = useModalForm();
 
   const typeOptions = toOptions(REQUEST_TYPES);
   const priorityOptions = toOptions(REQUEST_PRIORITIES);
@@ -78,6 +81,7 @@ export const RequestsTab: React.FC<{ user: User }> = ({ user }) => {
   const handleCreate = async (data: Partial<RequestItem>) => {
     try {
       await create(data);
+      form.closeModal();
       showAlert('Заявка создана', 'success');
       await reload();
     } catch (error) {
@@ -118,14 +122,17 @@ export const RequestsTab: React.FC<{ user: User }> = ({ user }) => {
     <div className="tab-container">
       <h2>Заявки</h2>
 
-      <RequestForm equipment={equipment} canManage={canManage} onSubmit={handleCreate} />
-
       <ListToolbar
         search={controls.search}
         onSearchChange={controls.setSearch}
         placeholder="Найти заявку по теме, заявителю, оборудованию…"
         hasActiveFilters={controls.hasActiveFilters}
         onReset={controls.resetFilters}
+        action={
+          <button type="button" className="primary" onClick={form.openModal}>
+            Новая заявка
+          </button>
+        }
         filters={[
           {
             key: 'type',
@@ -172,6 +179,21 @@ export const RequestsTab: React.FC<{ user: User }> = ({ user }) => {
         onPageChange={controls.setPage}
         onPageSizeChange={controls.setPageSize}
       />
+
+      <Modal
+        open={form.open}
+        title="Новая заявка"
+        onClose={form.requestClose}
+        className="modal-form-dialog"
+      >
+        <RequestForm
+          equipment={equipment}
+          canManage={canManage}
+          onSubmit={handleCreate}
+          onCancel={form.requestClose}
+          onDirtyChange={form.setDirty}
+        />
+      </Modal>
     </div>
   );
 };

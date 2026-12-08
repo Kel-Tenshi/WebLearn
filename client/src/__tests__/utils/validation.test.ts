@@ -4,7 +4,7 @@ import {
   minTextLength,
   nonNegativeNumber,
   requiredText,
-} from './validation';
+} from '../../utils/validation';
 
 describe('validation', () => {
   test('requiredText игнорирует пробелы', () => {

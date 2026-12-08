@@ -20,6 +20,7 @@ interface Props {
   editingItem: Equipment | null;
   onSubmit: (data: Partial<Equipment>) => Promise<void>;
   onCancel: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 interface FormState {
@@ -62,16 +63,22 @@ export const EquipmentForm: React.FC<Props> = ({
   editingItem,
   onSubmit,
   onCancel,
+  onDirtyChange,
 }) => {
   const {
     values,
     errors,
     submitting,
+    isDirty,
     setValue,
     replace,
     reset,
     submit,
   } = useForm<FormState>(EMPTY_FORM, validateEquipment);
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   useEffect(() => {
     if (editingItem) {
@@ -113,8 +120,7 @@ export const EquipmentForm: React.FC<Props> = ({
   });
 
   return (
-    <form onSubmit={handleSubmit} className="form-card" noValidate>
-      <h3>{editingItem ? 'Редактировать оборудование' : 'Добавить оборудование'}</h3>
+    <form onSubmit={handleSubmit} className="modal-form" noValidate>
       <div className="form-row">
         <FormField label="Инв. номер *" error={errors.invNumber}>
           <input
@@ -185,15 +191,15 @@ export const EquipmentForm: React.FC<Props> = ({
             onChange={(e) => setValue('purchaseCost', Number(e.target.value))}
           />
         </FormField>
+      </div>
 
+      <div className="modal-form-actions">
+        <button type="button" onClick={onCancel} disabled={submitting}>
+          Отмена
+        </button>
         <button type="submit" className="primary" disabled={submitting}>
           {editingItem ? 'Сохранить' : 'Добавить'}
         </button>
-        {editingItem && (
-          <button type="button" onClick={onCancel}>
-            Отмена
-          </button>
-        )}
       </div>
     </form>
   );

@@ -2,8 +2,8 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { Navbar } from './Navbar';
-import { User } from '../../types';
+import { Navbar } from '../../../components/layout/Navbar';
+import { User } from '../../../types';
 
 const rootUser: User = {
   id: 1,
@@ -65,5 +65,56 @@ describe('Navbar', () => {
 
     expect(screen.getByRole('button', { name: 'Оборудование' })).toHaveClass('active');
     expect(screen.getByRole('button', { name: 'Главная' })).not.toHaveClass('active');
+  });
+
+  test('гамбургер открывает и закрывает меню, сообщая состояние в aria-expanded', async () => {
+    renderNavbar(employeeUser);
+
+    const toggle = screen.getByRole('button', { name: 'Открыть меню' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveAttribute('aria-controls', 'topbar-nav');
+    expect(document.querySelector('.topbar')).not.toHaveClass('menu-open');
+
+    await userEvent.click(toggle);
+
+    const opened = screen.getByRole('button', { name: 'Закрыть меню' });
+    expect(opened).toHaveAttribute('aria-expanded', 'true');
+    expect(document.querySelector('.topbar')).toHaveClass('menu-open');
+
+    await userEvent.click(opened);
+
+    expect(screen.getByRole('button', { name: 'Открыть меню' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  test('меню закрывается после перехода по вкладке', async () => {
+    renderNavbar(employeeUser);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Открыть меню' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Оборудование' }));
+
+    expect(screen.getByRole('button', { name: 'Открыть меню' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  test('Esc закрывает открытое меню', async () => {
+    renderNavbar(employeeUser);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Открыть меню' }));
+    expect(screen.getByRole('button', { name: 'Закрыть меню' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.getByRole('button', { name: 'Открыть меню' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
   });
 });

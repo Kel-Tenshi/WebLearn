@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { PurchaseOrder, Supplier } from '../../types';
 import { FormField } from '../ui/FormField';
 import { StatusBadge } from '../ui/StatusBadge';
@@ -6,7 +6,9 @@ import { StatusActions } from '../ui/StatusActions';
 import { SortHeader } from '../ui/SortHeader';
 import { ListToolbar } from '../ui/ListToolbar';
 import { Pagination } from '../ui/Pagination';
+import { Modal } from '../ui/Modal';
 import { useForm } from '../../hooks/useForm';
+import { useModalForm } from '../../hooks/useModalForm';
 import { useTableControls } from '../../hooks/useTableControls';
 import {
   collect,
@@ -61,8 +63,17 @@ export const OrdersSection: React.FC<Props> = ({
   onCreate,
   onStatusChange,
 }) => {
-  const { values, errors, submitting, setValue, reset, submit } =
+  const { values, errors, submitting, isDirty, setValue, reset, submit } =
     useForm<FormState>(EMPTY_FORM, validateOrder);
+  const modal = useModalForm();
+
+  useEffect(() => {
+    modal.setDirty(isDirty);
+  }, [isDirty, modal.setDirty]);
+
+  useEffect(() => {
+    if (!modal.open) reset();
+  }, [modal.open, reset]);
 
   const statusOptions = toOptions(ORDER_STATUSES);
 
@@ -102,6 +113,7 @@ export const OrdersSection: React.FC<Props> = ({
         title: current.title.trim(),
         supplierId: current.supplierId || null,
       });
+      modal.closeModal();
       reset();
     } catch {
       // Ошибку уже показал родительский компонент
@@ -111,9 +123,14 @@ export const OrdersSection: React.FC<Props> = ({
   return (
     <>
       {canManage && (
-        <form onSubmit={handleSubmit} className="form-card" noValidate>
-          <h3>Создать заказ на закупку</h3>
-          <div className="form-row">
+        <Modal
+          open={modal.open}
+          title="Создать заказ на закупку"
+          onClose={modal.requestClose}
+          className="modal-form-dialog"
+        >
+          <form onSubmit={handleSubmit} className="modal-form" noValidate>
+            <div className="form-row">
             <FormField label="Номер заказа" error={errors.orderNumber}>
               <input
                 placeholder="ORD-2026-001"
@@ -150,10 +167,18 @@ export const OrdersSection: React.FC<Props> = ({
                 onChange={(e) => setValue('totalAmount', Number(e.target.value))}
               />
             </FormField>
+            </div>
 
-            <button type="submit" className="primary" disabled={submitting}>Создать заказ</button>
-          </div>
-        </form>
+            <div className="modal-form-actions">
+              <button type="button" onClick={modal.requestClose} disabled={submitting}>
+                Отмена
+              </button>
+              <button type="submit" className="primary" disabled={submitting}>
+                Создать заказ
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
 
       <ListToolbar
@@ -162,6 +187,13 @@ export const OrdersSection: React.FC<Props> = ({
         placeholder="Найти заказ по номеру, наименованию, поставщику…"
         hasActiveFilters={controls.hasActiveFilters}
         onReset={controls.resetFilters}
+        action={
+          canManage ? (
+            <button type="button" className="primary" onClick={modal.openModal}>
+              Создать заказ
+            </button>
+          ) : undefined
+        }
         filters={[
           {
             key: 'status',
@@ -195,15 +227,15 @@ export const OrdersSection: React.FC<Props> = ({
             ) : (
               controls.items.map((item) => (
                 <tr key={item.id}>
-                  <td className="cell-nowrap"><code>{item.orderNumber}</code></td>
-                  <td className="cell-nowrap">{item.orderDate}</td>
-                  <td>{item.supplierName || '—'}</td>
-                  <td><b>{item.title}</b></td>
-                  <td className="cell-nowrap">{item.totalAmount.toLocaleString()} ₽</td>
-                  <td>{displayPerson(item.createdByName, item.createdBy)}</td>
-                  <td><StatusBadge status={item.status} /></td>
+                  <td className="cell-nowrap" data-label="Номер"><code>{item.orderNumber}</code></td>
+                  <td className="cell-nowrap" data-label="Дата">{item.orderDate}</td>
+                  <td data-label="Поставщик">{item.supplierName || '—'}</td>
+                  <td data-label="Наименование"><b>{item.title}</b></td>
+                  <td className="cell-nowrap" data-label="Сумма">{item.totalAmount.toLocaleString()} ₽</td>
+                  <td data-label="Создал">{displayPerson(item.createdByName, item.createdBy)}</td>
+                  <td data-label="Статус"><StatusBadge status={item.status} /></td>
                   {canManage && (
-                    <td>
+                    <td data-label="Действия">
                       <StatusActions
                         actions={getStatusActions('order', item.status)}
                         onChange={(status) => onStatusChange(item.id, status)}

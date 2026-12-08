@@ -3,6 +3,8 @@
   justify-content: center;
   align-items: center;
   min-height: 80vh;
+  padding: 16px;
+  box-sizing: border-box;
   background: radial-gradient(circle at 50% 0%, var(--hero-glow-1), transparent 55%);
 }
 
@@ -11,7 +13,9 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 24px;
-  width: 340px;
+  width: 100%;
+  max-width: 340px;
+  box-sizing: border-box;
   box-shadow: var(--shadow-md);
 }
 
