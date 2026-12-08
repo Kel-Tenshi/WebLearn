@@ -6,6 +6,7 @@ const { getLocationById } = require('../../db/locations');
 const { TRANSFER_STATUSES, MANAGER_ROLES } = require('../../constants');
 const { getNextStatuses, canTransition } = require('../../stateMachine');
 const { isForeignKeyError } = require('../../utils/dbErrors');
+const { isFreeText, normalizeText } = require('../../utils/validation');
 
 const router = express.Router();
 
@@ -24,6 +25,11 @@ router.post('/', requireRole(...MANAGER_ROLES), async (req, res) => {
 
     if (!equipmentId || !toLocationId) {
       return res.status(400).json({ message: 'Укажите оборудование и целевую локацию' });
+    }
+
+    const cleanReason = reason ? normalizeText(reason) : null;
+    if (cleanReason && !isFreeText(cleanReason, { min: 3, max: 1000 })) {
+      return res.status(400).json({ message: 'Причина: 3–1000 символов без эмодзи и недопустимых знаков' });
     }
 
     const equipment = await getEquipmentById(Number(equipmentId));
@@ -47,7 +53,7 @@ router.post('/', requireRole(...MANAGER_ROLES), async (req, res) => {
       equipmentId: Number(equipmentId),
       toLocationId: Number(toLocationId),
       transferredBy: req.userLogin,
-      reason,
+      reason: cleanReason,
       status: 'В пути'
     });
 

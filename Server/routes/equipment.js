@@ -14,6 +14,15 @@ const requireRole = require('../middleware/requireRole');
 const { EQUIPMENT_STATUSES, MANAGER_ROLES } = require('../constants');
 const { isForeignKeyError } = require('../utils/dbErrors');
 const {
+  isFreeText,
+  isInvNumber,
+  isMoneyValue,
+  isSerialNumber,
+  normalizeInvNumber,
+  normalizeText,
+  normalizeUpper,
+} = require('../utils/validation');
+const {
   EQUIPMENT_INITIAL_STATUSES,
   getNextStatuses,
   canTransition
@@ -26,11 +35,29 @@ function validateBody(body) {
   const source = body || {};
   const { invNumber, serialNumber, name, categoryId, locationId, status, purchaseCost, commissioningDate } = source;
 
-  if (!invNumber || !String(invNumber).trim()) {
+  const cleanInvNumber = normalizeInvNumber(invNumber);
+  if (!cleanInvNumber) {
     return { error: 'Укажите инвентарный номер' };
   }
-  if (!name || !String(name).trim()) {
+  if (!isInvNumber(cleanInvNumber)) {
+    return { error: 'Инвентарный номер: 2–6 букв, дефис, 4–8 цифр, при необходимости -А (например, ИНВ-000001)' };
+  }
+
+  const cleanName = normalizeText(name);
+  if (!cleanName) {
     return { error: 'Укажите наименование оборудования' };
+  }
+  if (!isFreeText(cleanName, { min: 2, max: 120 })) {
+    return { error: 'Наименование: 2–120 символов без эмодзи и недопустимых знаков' };
+  }
+
+  const cleanSerialNumber = serialNumber ? normalizeUpper(serialNumber) : null;
+  if (cleanSerialNumber && !isSerialNumber(cleanSerialNumber)) {
+    return { error: 'Серийный номер: 3–40 символов, латиница, цифры и - . /' };
+  }
+
+  if (!isMoneyValue(purchaseCost)) {
+    return { error: 'Стоимость: неотрицательное число, не больше 2 знаков после запятой' };
   }
 
   const cleanStatus = status ? String(status) : 'Работает';
@@ -44,13 +71,13 @@ function validateBody(body) {
 
   return {
     data: {
-      invNumber: String(invNumber).trim(),
-      serialNumber: serialNumber ? String(serialNumber).trim() : null,
-      name: String(name).trim(),
+      invNumber: cleanInvNumber,
+      serialNumber: cleanSerialNumber,
+      name: cleanName,
       categoryId: categoryId ? Number(categoryId) : null,
       locationId: locationId ? Number(locationId) : null,
       status: cleanStatus,
-      purchaseCost: Number(purchaseCost) || 0,
+      purchaseCost: Number(String(purchaseCost ?? '').replace(',', '.')) || 0,
       commissioningDate: hasCommissioningDate ? commissioningDate || null : undefined
     }
   };

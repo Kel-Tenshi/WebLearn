@@ -49,7 +49,7 @@ test('подразделения: создание и дубликаты', async
 
   const sameName = await manager.client.post('/api/directory/departments', {
     name: 'Отдел тестирования',
-    code: 'DEP-QA-2',
+    code: 'DEP-QA2',
   });
   assert.equal(sameName.status, 409);
   assert.match(sameName.data.message, /названием/);
@@ -64,7 +64,7 @@ test('локации: валидация и создание', async () => {
   const created = await manager.client.post('/api/directory/locations', {
     name: 'Новая лаборатория',
     building: 'Корпус В',
-    room: 'Каб. 5',
+    room: '5',
     departmentId: 1,
   });
   assert.equal(created.status, 201);
@@ -92,7 +92,7 @@ test('категории: дубликат кода', async () => {
 test('поставщики: создание и дубликат ИНН', async () => {
   const created = await manager.client.post('/api/directory/suppliers', {
     name: 'ООО Тестовый Поставщик',
-    inn: '1234567890',
+    inn: '7707083893',
     contactPerson: 'Тестов Тест',
     phone: '+7 000 000-00-00',
     email: 'test@example.com',
@@ -102,7 +102,7 @@ test('поставщики: создание и дубликат ИНН', async 
 
   const duplicate = await manager.client.post('/api/directory/suppliers', {
     name: 'Ещё один поставщик',
-    inn: '1234567890',
+    inn: '7707083893',
   });
   assert.equal(duplicate.status, 409);
   assert.match(duplicate.data.message, /ИНН/);

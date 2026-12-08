@@ -14,8 +14,13 @@ import {
   collect,
   maxTextLength,
   minTextLength,
-  nonNegativeNumber,
+  moneyError,
+  moneyFromString,
+  orderNumberError,
   requiredText,
+  sanitizeFreeText,
+  sanitizeMoney,
+  sanitizeOrderNumber,
 } from '../../utils/validation';
 import { getStatusActions } from '../../config/statusMachine';
 import { displayPerson } from '../../utils/people';
@@ -33,28 +38,34 @@ interface FormState {
   orderNumber: string;
   supplierId: number;
   title: string;
-  totalAmount: number;
+  totalAmount: string;
 }
 
 const EMPTY_FORM: FormState = {
   orderNumber: '',
   supplierId: 0,
   title: '',
-  totalAmount: 0,
+  totalAmount: '',
 };
 
-const validateOrder = (values: FormState) =>
-  collect({
+const validateOrder = (values: FormState, existingNumbers: string[]) => {
+  const orderNumber = values.orderNumber.trim().toUpperCase();
+  const duplicate =
+    orderNumber &&
+    existingNumbers.some((value) => value.trim().toUpperCase() === orderNumber);
+
+  return collect({
     orderNumber:
       requiredText(values.orderNumber, 'Укажите номер заказа') ||
-      minTextLength(values.orderNumber, 3, 'Номер заказа должен содержать минимум 3 символа') ||
-      maxTextLength(values.orderNumber, 30, 'Номер заказа не должен превышать 30 символов'),
+      orderNumberError(values.orderNumber) ||
+      (duplicate ? 'Заказ с таким номером уже существует' : undefined),
     title:
       requiredText(values.title, 'Укажите назначение заказа') ||
       minTextLength(values.title, 3, 'Назначение должно содержать минимум 3 символа') ||
       maxTextLength(values.title, 200, 'Назначение не должно превышать 200 символов'),
-    totalAmount: nonNegativeNumber(values.totalAmount, 'Сумма не может быть отрицательной'),
+    totalAmount: moneyError(values.totalAmount),
   });
+};
 
 export const OrdersSection: React.FC<Props> = ({
   items,
@@ -63,8 +74,19 @@ export const OrdersSection: React.FC<Props> = ({
   onCreate,
   onStatusChange,
 }) => {
-  const { values, errors, submitting, isDirty, setValue, reset, submit } =
-    useForm<FormState>(EMPTY_FORM, validateOrder);
+  const {
+    values,
+    errors,
+    submitting,
+    isDirty,
+    hasVisibleErrors,
+    setValue,
+    touch,
+    reset,
+    submit,
+  } = useForm<FormState>(EMPTY_FORM, (current) =>
+    validateOrder(current, items.map((item) => item.orderNumber))
+  );
   const modal = useModalForm();
 
   useEffect(() => {
@@ -109,9 +131,10 @@ export const OrdersSection: React.FC<Props> = ({
     try {
       await onCreate({
         ...current,
-        orderNumber: current.orderNumber.trim(),
+        orderNumber: current.orderNumber.trim().toUpperCase(),
         title: current.title.trim(),
         supplierId: current.supplierId || null,
+        totalAmount: moneyFromString(current.totalAmount),
       });
       modal.closeModal();
       reset();
@@ -135,7 +158,12 @@ export const OrdersSection: React.FC<Props> = ({
               <input
                 placeholder="ORD-2026-001"
                 value={values.orderNumber}
-                onChange={(e) => setValue('orderNumber', e.target.value)}
+                maxLength={30}
+                onChange={(e) => setValue('orderNumber', sanitizeOrderNumber(e.target.value))}
+                onBlur={() => {
+                  setValue('orderNumber', values.orderNumber.trim());
+                  touch('orderNumber');
+                }}
               />
             </FormField>
 
@@ -155,16 +183,26 @@ export const OrdersSection: React.FC<Props> = ({
               <input
                 placeholder="Что закупаем"
                 value={values.title}
-                onChange={(e) => setValue('title', e.target.value)}
+                maxLength={200}
+                onChange={(e) => setValue('title', sanitizeFreeText(e.target.value))}
+                onBlur={() => {
+                  setValue('title', values.title.trim());
+                  touch('title');
+                }}
               />
             </FormField>
 
             <FormField label="Сумма, ₽" error={errors.totalAmount}>
               <input
-                type="number"
+                inputMode="decimal"
                 placeholder="0"
                 value={values.totalAmount}
-                onChange={(e) => setValue('totalAmount', Number(e.target.value))}
+                maxLength={15}
+                onChange={(e) => setValue('totalAmount', sanitizeMoney(e.target.value))}
+                onBlur={() => {
+                  setValue('totalAmount', values.totalAmount.replace(/\.$/, ''));
+                  touch('totalAmount');
+                }}
               />
             </FormField>
             </div>
@@ -173,7 +211,11 @@ export const OrdersSection: React.FC<Props> = ({
               <button type="button" onClick={modal.requestClose} disabled={submitting}>
                 Отмена
               </button>
-              <button type="submit" className="primary" disabled={submitting}>
+              <button
+                type="submit"
+                className="primary"
+                disabled={submitting || hasVisibleErrors}
+              >
                 Создать заказ
               </button>
             </div>

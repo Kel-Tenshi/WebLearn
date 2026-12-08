@@ -19,7 +19,7 @@ function renderCard(canManage = true, onCreate = jest.fn().mockResolvedValue(und
           id: 1,
           name: 'Центральный склад',
           building: 'Корпус А',
-          room: 'Помещение 101',
+          room: '101',
           departmentName: 'Складской комплекс',
         },
       ]}
@@ -50,7 +50,7 @@ describe('LocationsCard', () => {
 
     expect(screen.getByText('Центральный склад')).toBeInTheDocument();
     expect(
-      screen.getByText('Корпус А · Помещение 101 · Складской комплекс')
+      screen.getByText('Корпус А · 101 · Складской комплекс')
     ).toBeInTheDocument();
     expect(container.querySelector('ul.directory-list')).toBeInTheDocument();
     expect(container.querySelector('li')).toBeInTheDocument();
@@ -73,7 +73,7 @@ describe('LocationsCard', () => {
 
     await userEvent.type(screen.getByPlaceholderText('Название'), '  Новая локация  ');
     await userEvent.type(screen.getByPlaceholderText('Здание'), '  Корпус В  ');
-    await userEvent.type(screen.getByPlaceholderText('Помещение'), '  Каб. 5  ');
+    await userEvent.type(screen.getByPlaceholderText('Помещение'), '  5  ');
     await userEvent.selectOptions(screen.getByRole('combobox'), '2');
 
     await userEvent.click(screen.getByRole('button', { name: 'Добавить локацию' }));
@@ -82,7 +82,7 @@ describe('LocationsCard', () => {
       expect(onCreate).toHaveBeenCalledWith({
         name: 'Новая локация',
         building: 'Корпус В',
-        room: 'Каб. 5',
+        room: '5',
         departmentId: 2,
       });
     });
@@ -105,7 +105,7 @@ describe('LocationsCard', () => {
       expect(onUpdate).toHaveBeenCalledWith(1, {
         name: 'Новый склад',
         building: 'Корпус А',
-        room: 'Помещение 101',
+        room: '101',
         departmentId: null,
       });
     });

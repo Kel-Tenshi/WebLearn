@@ -7,6 +7,8 @@ import {
   maxTextLength,
   minTextLength,
   requiredText,
+  sanitizeFreeText,
+  sanitizeServiceText,
 } from '../../utils/validation';
 
 interface Props {
@@ -53,8 +55,17 @@ export const RequestForm: React.FC<Props> = ({
   onCancel,
   onDirtyChange,
 }) => {
-  const { values, errors, submitting, isDirty, setValue, reset, submit } =
-    useForm<FormState>(EMPTY_FORM, validateRequest);
+  const {
+    values,
+    errors,
+    submitting,
+    isDirty,
+    hasVisibleErrors,
+    setValue,
+    touch,
+    reset,
+    submit,
+  } = useForm<FormState>(EMPTY_FORM, validateRequest);
 
   useEffect(() => {
     onDirtyChange?.(isDirty);
@@ -66,7 +77,8 @@ export const RequestForm: React.FC<Props> = ({
         ...current,
         title: current.title.trim(),
         equipmentId: current.equipmentId ? Number(current.equipmentId) : null,
-        applicant: canManage && current.applicant.trim() ? current.applicant.trim() : undefined,
+        applicant:
+          canManage && current.applicant.trim() ? current.applicant.trim() : undefined,
       });
       reset();
     } catch {
@@ -113,7 +125,12 @@ export const RequestForm: React.FC<Props> = ({
           <input
             placeholder="Тема / основание *"
             value={values.title}
-            onChange={(e) => setValue('title', e.target.value)}
+            maxLength={200}
+            onChange={(e) => setValue('title', sanitizeFreeText(e.target.value))}
+            onBlur={() => {
+              setValue('title', values.title.trim());
+              touch('title');
+            }}
           />
         </FormField>
 
@@ -122,7 +139,12 @@ export const RequestForm: React.FC<Props> = ({
             <input
               placeholder="Заявитель (по умолчанию — вы)"
               value={values.applicant}
-              onChange={(e) => setValue('applicant', e.target.value)}
+              maxLength={120}
+              onChange={(e) => setValue('applicant', sanitizeServiceText(e.target.value))}
+              onBlur={() => {
+                setValue('applicant', values.applicant.trim());
+                touch('applicant');
+              }}
             />
           </FormField>
         )}
@@ -132,7 +154,11 @@ export const RequestForm: React.FC<Props> = ({
         <button type="button" onClick={onCancel} disabled={submitting}>
           Отмена
         </button>
-        <button type="submit" className="primary" disabled={submitting}>
+        <button
+          type="submit"
+          className="primary"
+          disabled={submitting || hasVisibleErrors}
+        >
           Подать заявку
         </button>
       </div>

@@ -223,6 +223,7 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
             categories={categories}
             locations={locations}
             editingItem={editingItem}
+            existingInvNumbers={list.map((item) => item.invNumber)}
             onSubmit={handleSave}
             onCancel={requestClose}
             onDirtyChange={form.setDirty}

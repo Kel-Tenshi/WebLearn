@@ -3,20 +3,41 @@ const requireRole = require('../../middleware/requireRole');
 const departmentsDb = require('../../db/departments');
 const { MANAGER_ROLES } = require('../../constants');
 const { isUniqueError, isForeignKeyError, uniqueMessage } = require('../../utils/dbErrors');
+const {
+  isCode,
+  isFreeText,
+  isPerson,
+  normalizeText,
+  normalizeUpper,
+} = require('../../utils/validation');
 
 const router = express.Router();
 
 function validateBody(body) {
   const { name, code, headName } = body || {};
 
-  if (!name || !String(name).trim()) return { error: 'Укажите название подразделения' };
-  if (!code || !String(code).trim()) return { error: 'Укажите код подразделения' };
+  const cleanName = normalizeText(name);
+  if (!cleanName) return { error: 'Укажите название подразделения' };
+  if (!isFreeText(cleanName, { min: 2, max: 120 })) {
+    return { error: 'Название: 2–120 символов без эмодзи и недопустимых знаков' };
+  }
+
+  const cleanCode = normalizeUpper(code);
+  if (!cleanCode) return { error: 'Укажите код подразделения' };
+  if (!isCode(cleanCode)) {
+    return { error: 'Код: 2–10 символов, буквы одного алфавита, цифры и один дефис' };
+  }
+
+  const cleanHeadName = headName ? normalizeText(headName) : null;
+  if (cleanHeadName && !isPerson(cleanHeadName)) {
+    return { error: 'ФИО руководителя: 2–120 букв одного алфавита, пробел, дефис, точка' };
+  }
 
   return {
     data: {
-      name: String(name).trim(),
-      code: String(code).trim(),
-      headName: headName ? String(headName).trim() : null,
+      name: cleanName,
+      code: cleanCode,
+      headName: cleanHeadName,
     },
   };
 }

@@ -5,7 +5,17 @@ import { FormField } from '../ui/FormField';
 import { Pagination } from '../ui/Pagination';
 import { useForm } from '../../hooks/useForm';
 import { useTableControls } from '../../hooks/useTableControls';
-import { collect, maxTextLength, minTextLength, requiredText } from '../../utils/validation';
+import {
+  codeError,
+  collect,
+  maxTextLength,
+  minTextLength,
+  personError,
+  requiredText,
+  sanitizeCode,
+  sanitizeFreeText,
+  sanitizePerson,
+} from '../../utils/validation';
 
 interface Props {
   items: Department[];
@@ -30,11 +40,14 @@ const validateDepartment = (values: FormState) =>
   collect({
     code:
       requiredText(values.code, 'Укажите код подразделения') ||
-      minTextLength(values.code, 2, 'Код должен содержать минимум 2 символа'),
+      codeError(values.code),
     name:
       requiredText(values.name, 'Укажите название подразделения') ||
-      minTextLength(values.name, 2, 'Название должно содержать минимум 2 символа'),
-    headName: maxTextLength(values.headName, 120, 'ФИО руководителя не должно превышать 120 символов'),
+      minTextLength(values.name, 2, 'Название должно содержать минимум 2 символа') ||
+      maxTextLength(values.name, 120, 'Название не должно превышать 120 символов'),
+    headName: values.headName.trim()
+      ? personError(values.headName, 'ФИО руководителя')
+      : undefined,
   });
 
 export const DepartmentsCard: React.FC<Props> = ({
@@ -45,8 +58,17 @@ export const DepartmentsCard: React.FC<Props> = ({
   onDelete,
 }) => {
   const [editingId, setEditingId] = useState<number | null>(null);
-  const { values, errors, submitting, setValue, replace, reset, submit } =
-    useForm<FormState>(EMPTY_FORM, validateDepartment);
+  const {
+    values,
+    errors,
+    submitting,
+    hasVisibleErrors,
+    setValue,
+    touch,
+    replace,
+    reset,
+    submit,
+  } = useForm<FormState>(EMPTY_FORM, validateDepartment);
 
   const controls = useTableControls(items, {
     search: (item) => [item.name, item.code, item.headName],
@@ -71,7 +93,7 @@ export const DepartmentsCard: React.FC<Props> = ({
   const handleSubmit = submit(async (current) => {
     const payload = {
       name: current.name.trim(),
-      code: current.code.trim(),
+      code: current.code.trim().toUpperCase(),
       headName: current.headName.trim() || undefined,
     };
 
@@ -126,14 +148,24 @@ export const DepartmentsCard: React.FC<Props> = ({
             <input
               placeholder="Код"
               value={values.code}
-              onChange={(e) => setValue('code', e.target.value)}
+              maxLength={10}
+              onChange={(e) => setValue('code', sanitizeCode(e.target.value))}
+              onBlur={() => {
+                setValue('code', values.code.trim());
+                touch('code');
+              }}
             />
           </FormField>
           <FormField error={errors.name}>
             <input
               placeholder="Название"
               value={values.name}
-              onChange={(e) => setValue('name', e.target.value)}
+              maxLength={120}
+              onChange={(e) => setValue('name', sanitizeFreeText(e.target.value))}
+              onBlur={() => {
+                setValue('name', values.name.trim());
+                touch('name');
+              }}
             />
           </FormField>
           <div className="directory-form-row">
@@ -141,13 +173,18 @@ export const DepartmentsCard: React.FC<Props> = ({
               <input
                 placeholder="Руководитель"
                 value={values.headName}
-                onChange={(e) => setValue('headName', e.target.value)}
+                maxLength={120}
+                onChange={(e) => setValue('headName', sanitizePerson(e.target.value))}
+                onBlur={() => {
+                  setValue('headName', values.headName.trim());
+                  touch('headName');
+                }}
               />
             </FormField>
             <button
               type="submit"
               className="directory-add"
-              disabled={submitting}
+              disabled={submitting || hasVisibleErrors}
               aria-label={editingId ? 'Сохранить подразделение' : 'Добавить подразделение'}
               title={editingId ? 'Сохранить' : 'Добавить'}
             >

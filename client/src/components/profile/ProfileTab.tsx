@@ -5,7 +5,12 @@ import { useAlert } from '../../context/AlertContext';
 import { useForm } from '../../hooks/useForm';
 import { FormField } from '../ui/FormField';
 import { PasswordInput } from '../ui/PasswordInput';
-import { collect, maxTextLength, requiredText } from '../../utils/validation';
+import {
+  collect,
+  personError,
+  requiredText,
+  sanitizePerson,
+} from '../../utils/validation';
 import { roleLabel } from '../../utils/roles';
 
 interface Props {
@@ -26,7 +31,7 @@ interface PasswordForm {
 
 const validateProfile = (values: ProfileForm) =>
   collect({
-    fullName: maxTextLength(values.fullName, 120, 'ФИО не должно превышать 120 символов'),
+    fullName: values.fullName.trim() ? personError(values.fullName) : undefined,
   });
 
 const validatePassword = (values: PasswordForm) =>
@@ -114,7 +119,14 @@ export const ProfileTab: React.FC<Props> = ({ user, onUserUpdated }) => {
               <input
                 value={profileForm.values.fullName}
                 placeholder="Иванов Иван Иванович"
-                onChange={(e) => profileForm.setValue('fullName', e.target.value)}
+                maxLength={120}
+                onChange={(e) =>
+                  profileForm.setValue('fullName', sanitizePerson(e.target.value))
+                }
+                onBlur={() => {
+                  profileForm.setValue('fullName', profileForm.values.fullName.trim());
+                  profileForm.touch('fullName');
+                }}
               />
             </FormField>
 
@@ -134,7 +146,11 @@ export const ProfileTab: React.FC<Props> = ({ user, onUserUpdated }) => {
               </select>
             </FormField>
 
-            <button type="submit" className="primary" disabled={profileForm.submitting}>
+            <button
+              type="submit"
+              className="primary"
+              disabled={profileForm.submitting || profileForm.hasVisibleErrors}
+            >
               Сохранить профиль
             </button>
           </form>

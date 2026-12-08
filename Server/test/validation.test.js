@@ -28,14 +28,14 @@ test('несуществующие связи возвращают 400/404, а �
   assert.equal(audit.status, 404);
 
   const equipment = await manager.client.post('/api/equipment', {
-    invNumber: 'ИНВ-FK-TEST',
+    invNumber: 'ИНВ-000904',
     name: 'Проверка связей',
     categoryId: 9999,
   });
   assert.equal(equipment.status, 400);
 
   const equipmentLocation = await manager.client.post('/api/equipment', {
-    invNumber: 'ИНВ-FK-TEST-2',
+    invNumber: 'ИНВ-000905',
     name: 'Проверка локации',
     locationId: 9999,
   });
@@ -55,7 +55,7 @@ test('несуществующие связи возвращают 400/404, а �
   assert.equal(maintenance.status, 404);
 
   const order = await manager.client.post('/api/operations/orders', {
-    orderNumber: 'ORD-FK-TEST',
+    orderNumber: 'ORD-2024-903',
     title: 'Проверка связи',
     supplierId: 9999,
   });
@@ -93,12 +93,12 @@ test('подразделения: создание, обновление, дуб
 
   const second = await manager.client.post('/api/directory/departments', {
     name: 'Второе QA-подразделение',
-    code: 'QA-DEP-2',
+    code: 'QA-DEP2',
   });
 
   const duplicate = await manager.client.put(`/api/directory/departments/${created.data.id}`, {
     name: 'QA-подразделение (новое)',
-    code: 'QA-DEP-2',
+    code: 'QA-DEP2',
   });
   assert.equal(duplicate.status, 409);
 
@@ -162,7 +162,7 @@ test('категории и поставщики: обновление и уда
 
   const supplier = await manager.client.post('/api/directory/suppliers', {
     name: 'QA-поставщик',
-    inn: '1111111111',
+    inn: '500100732259',
   });
   assert.equal(supplier.status, 201);
 
@@ -170,7 +170,7 @@ test('категории и поставщики: обновление и уда
     `/api/directory/suppliers/${supplier.data.id}`,
     {
       name: 'QA-поставщик (новое)',
-      inn: '1111111111',
+      inn: '500100732259',
       contactPerson: 'Тестов Т.Т.',
       phone: '+7 900 000-00-00',
       email: 'qa@example.com',

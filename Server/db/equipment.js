@@ -48,7 +48,7 @@ module.exports = {
   // Найти оборудование по инвентарному номеру
   getEquipmentByInvNumber: async (invNumber) => {
     try {
-      return await getDb().get(`SELECT * FROM ${TABLE_NAME} WHERE invNumber = ?`, invNumber);
+      return await getDb().get(`SELECT * FROM ${TABLE_NAME} WHERE UPPER(invNumber) = UPPER(?)`, invNumber);
     } catch (error) {
       console.error('db/equipment getEquipmentByInvNumber:', error);
       throw error;

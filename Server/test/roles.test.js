@@ -33,7 +33,7 @@ function userId(login) {
 
 test('сотрудник не может выполнять управленческие действия', async () => {
   const createEquipment = await employee.client.post('/api/equipment', {
-    invNumber: 'ИНВ-DENIED',
+    invNumber: 'ИНВ-000906',
     name: 'Запрещённая единица',
   });
   assert.equal(createEquipment.status, 403);
@@ -53,7 +53,7 @@ test('менеджер может создавать справочники и �
   assert.equal(department.status, 201);
 
   const equipment = await manager.client.post('/api/equipment', {
-    invNumber: 'ИНВ-TEST-001',
+    invNumber: 'ИНВ-000907',
     name: 'Тестовый стенд',
   });
   assert.equal(equipment.status, 201);

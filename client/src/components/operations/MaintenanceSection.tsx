@@ -10,7 +10,16 @@ import { Modal } from '../ui/Modal';
 import { useForm } from '../../hooks/useForm';
 import { useModalForm } from '../../hooks/useModalForm';
 import { useTableControls } from '../../hooks/useTableControls';
-import { collect, maxTextLength, nonNegativeNumber } from '../../utils/validation';
+import {
+  collect,
+  maxTextLength,
+  minTextLength,
+  moneyError,
+  moneyFromString,
+  sanitizeFreeText,
+  sanitizeMoney,
+  sanitizeServiceText,
+} from '../../utils/validation';
 import { getStatusActions } from '../../config/statusMachine';
 import { displayPerson } from '../../utils/people';
 import {
@@ -31,7 +40,7 @@ interface FormState {
   equipmentId: number;
   maintenanceType: MaintenanceType;
   performer: string;
-  cost: number;
+  cost: string;
   description: string;
 }
 
@@ -39,16 +48,21 @@ const EMPTY_FORM: FormState = {
   equipmentId: 0,
   maintenanceType: 'Плановое ТО',
   performer: '',
-  cost: 0,
+  cost: '',
   description: '',
 };
 
 const validateMaintenance = (values: FormState) =>
   collect({
     equipmentId: values.equipmentId ? undefined : 'Выберите оборудование',
-    performer: maxTextLength(values.performer, 120, 'Исполнитель не должен превышать 120 символов'),
-    cost: nonNegativeNumber(values.cost, 'Стоимость не может быть отрицательной'),
-    description: maxTextLength(values.description, 300, 'Описание не должно превышать 300 символов'),
+    performer: values.performer.trim()
+      ? maxTextLength(values.performer, 120, 'Исполнитель не должен превышать 120 символов')
+      : undefined,
+    cost: moneyError(values.cost),
+    description: values.description.trim()
+      ? minTextLength(values.description, 3, 'Описание должно содержать минимум 3 символа') ||
+        maxTextLength(values.description, 1000, 'Описание не должно превышать 1000 символов')
+      : undefined,
   });
 
 export const MaintenanceSection: React.FC<Props> = ({
@@ -58,8 +72,17 @@ export const MaintenanceSection: React.FC<Props> = ({
   onCreate,
   onStatusChange,
 }) => {
-  const { values, errors, submitting, isDirty, setValue, reset, submit } =
-    useForm<FormState>(EMPTY_FORM, validateMaintenance);
+  const {
+    values,
+    errors,
+    submitting,
+    isDirty,
+    hasVisibleErrors,
+    setValue,
+    touch,
+    reset,
+    submit,
+  } = useForm<FormState>(EMPTY_FORM, validateMaintenance);
   const modal = useModalForm();
 
   useEffect(() => {
@@ -115,6 +138,7 @@ export const MaintenanceSection: React.FC<Props> = ({
       await onCreate({
         ...current,
         performer: current.performer.trim() || undefined,
+        cost: moneyFromString(current.cost),
         description: current.description.trim() || undefined,
       });
       modal.closeModal();
@@ -164,16 +188,26 @@ export const MaintenanceSection: React.FC<Props> = ({
               <input
                 placeholder="ФИО или организация"
                 value={values.performer}
-                onChange={(e) => setValue('performer', e.target.value)}
+                maxLength={120}
+                onChange={(e) => setValue('performer', sanitizeServiceText(e.target.value))}
+                onBlur={() => {
+                  setValue('performer', values.performer.trim());
+                  touch('performer');
+                }}
               />
             </FormField>
 
             <FormField label="Стоимость, ₽" error={errors.cost}>
               <input
-                type="number"
+                inputMode="decimal"
                 placeholder="0"
                 value={values.cost}
-                onChange={(e) => setValue('cost', Number(e.target.value))}
+                maxLength={15}
+                onChange={(e) => setValue('cost', sanitizeMoney(e.target.value))}
+                onBlur={() => {
+                  setValue('cost', values.cost.replace(/\.$/, ''));
+                  touch('cost');
+                }}
               />
             </FormField>
 
@@ -181,7 +215,12 @@ export const MaintenanceSection: React.FC<Props> = ({
               <input
                 placeholder="Что нужно сделать"
                 value={values.description}
-                onChange={(e) => setValue('description', e.target.value)}
+                maxLength={1000}
+                onChange={(e) => setValue('description', sanitizeFreeText(e.target.value))}
+                onBlur={() => {
+                  setValue('description', values.description.trim());
+                  touch('description');
+                }}
               />
             </FormField>
             </div>
@@ -190,7 +229,11 @@ export const MaintenanceSection: React.FC<Props> = ({
               <button type="button" onClick={modal.requestClose} disabled={submitting}>
                 Отмена
               </button>
-              <button type="submit" className="primary" disabled={submitting}>
+              <button
+                type="submit"
+                className="primary"
+                disabled={submitting || hasVisibleErrors}
+              >
                 Назначить
               </button>
             </div>

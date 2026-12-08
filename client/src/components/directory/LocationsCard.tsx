@@ -10,6 +10,9 @@ import {
   maxTextLength,
   minTextLength,
   requiredText,
+  roomError,
+  sanitizeFreeText,
+  sanitizeRoom,
 } from '../../utils/validation';
 
 interface LocationData {
@@ -46,11 +49,12 @@ const validateLocation = (values: FormState) =>
   collect({
     name:
       requiredText(values.name, 'Укажите название локации') ||
-      minTextLength(values.name, 2, 'Название должно содержать минимум 2 символа'),
+      minTextLength(values.name, 2, 'Название должно содержать минимум 2 символа') ||
+      maxTextLength(values.name, 120, 'Название не должно превышать 120 символов'),
     building:
       requiredText(values.building, 'Укажите здание') ||
-      minTextLength(values.building, 2, 'Название здания должно содержать минимум 2 символа'),
-    room: maxTextLength(values.room, 30, 'Помещение не должно превышать 30 символов'),
+      maxTextLength(values.building, 40, 'Здание не должно превышать 40 символов'),
+    room: values.room.trim() ? roomError(values.room) : undefined,
   });
 
 export const LocationsCard: React.FC<Props> = ({
@@ -62,8 +66,17 @@ export const LocationsCard: React.FC<Props> = ({
   onDelete,
 }) => {
   const [editingId, setEditingId] = useState<number | null>(null);
-  const { values, errors, submitting, setValue, replace, reset, submit } =
-    useForm<FormState>(EMPTY_FORM, validateLocation);
+  const {
+    values,
+    errors,
+    submitting,
+    hasVisibleErrors,
+    setValue,
+    touch,
+    replace,
+    reset,
+    submit,
+  } = useForm<FormState>(EMPTY_FORM, validateLocation);
 
   const controls = useTableControls(items, {
     search: (item) => [item.name, item.building, item.room, item.departmentName],
@@ -90,7 +103,7 @@ export const LocationsCard: React.FC<Props> = ({
     const payload: LocationData = {
       name: current.name.trim(),
       building: current.building.trim(),
-      room: current.room.trim() || undefined,
+      room: current.room.trim().toUpperCase() || undefined,
       departmentId: current.departmentId || null,
     };
 
@@ -145,21 +158,36 @@ export const LocationsCard: React.FC<Props> = ({
             <input
               placeholder="Название"
               value={values.name}
-              onChange={(e) => setValue('name', e.target.value)}
+              maxLength={120}
+              onChange={(e) => setValue('name', sanitizeFreeText(e.target.value))}
+              onBlur={() => {
+                setValue('name', values.name.trim());
+                touch('name');
+              }}
             />
           </FormField>
           <FormField error={errors.building}>
             <input
               placeholder="Здание"
               value={values.building}
-              onChange={(e) => setValue('building', e.target.value)}
+              maxLength={40}
+              onChange={(e) => setValue('building', sanitizeFreeText(e.target.value))}
+              onBlur={() => {
+                setValue('building', values.building.trim());
+                touch('building');
+              }}
             />
           </FormField>
           <FormField error={errors.room}>
             <input
               placeholder="Помещение"
               value={values.room}
-              onChange={(e) => setValue('room', e.target.value)}
+              maxLength={10}
+              onChange={(e) => setValue('room', sanitizeRoom(e.target.value))}
+              onBlur={() => {
+                setValue('room', values.room.trim());
+                touch('room');
+              }}
             />
           </FormField>
           <div className="directory-form-row">
@@ -179,7 +207,7 @@ export const LocationsCard: React.FC<Props> = ({
             <button
               type="submit"
               className="directory-add"
-              disabled={submitting}
+              disabled={submitting || hasVisibleErrors}
               aria-label={editingId ? 'Сохранить локацию' : 'Добавить локацию'}
               title={editingId ? 'Сохранить' : 'Добавить'}
             >

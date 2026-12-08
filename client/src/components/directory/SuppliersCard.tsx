@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { IMaskInput } from 'react-imask';
 import { ArrowUpDown, Check, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Supplier } from '../../types';
 import { FormField } from '../ui/FormField';
@@ -7,9 +8,17 @@ import { useForm } from '../../hooks/useForm';
 import { useTableControls } from '../../hooks/useTableControls';
 import {
   collect,
+  emailError,
+  innError,
   maxTextLength,
   minTextLength,
+  personError,
+  phoneError,
   requiredText,
+  sanitizeEmail,
+  sanitizeFreeText,
+  sanitizeInn,
+  sanitizePerson,
 } from '../../utils/validation';
 
 interface Props {
@@ -40,21 +49,14 @@ const validateSupplier = (values: FormState) =>
   collect({
     name:
       requiredText(values.name, 'Укажите название организации') ||
-      minTextLength(values.name, 2, 'Название должно содержать минимум 2 символа'),
-    inn:
-      values.inn.trim() && !/^\d{10}$|^\d{12}$/.test(values.inn.trim())
-        ? 'ИНН должен состоять из 10 или 12 цифр'
-        : undefined,
-    contactPerson: maxTextLength(
-      values.contactPerson,
-      120,
-      'Контактное лицо не должно превышать 120 символов'
-    ),
-    phone: maxTextLength(values.phone, 30, 'Телефон не должен превышать 30 символов'),
-    email:
-      values.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())
-        ? 'Укажите корректный email'
-        : undefined,
+      minTextLength(values.name, 2, 'Название должно содержать минимум 2 символа') ||
+      maxTextLength(values.name, 120, 'Название не должно превышать 120 символов'),
+    inn: values.inn.trim() ? innError(values.inn) : undefined,
+    contactPerson: values.contactPerson.trim()
+      ? personError(values.contactPerson, 'Контактное лицо')
+      : undefined,
+    phone: values.phone.trim() ? phoneError(values.phone) : undefined,
+    email: values.email.trim() ? emailError(values.email) : undefined,
   });
 
 export const SuppliersCard: React.FC<Props> = ({
@@ -65,8 +67,17 @@ export const SuppliersCard: React.FC<Props> = ({
   onDelete,
 }) => {
   const [editingId, setEditingId] = useState<number | null>(null);
-  const { values, errors, submitting, setValue, replace, reset, submit } =
-    useForm<FormState>(EMPTY_FORM, validateSupplier);
+  const {
+    values,
+    errors,
+    submitting,
+    hasVisibleErrors,
+    setValue,
+    touch,
+    replace,
+    reset,
+    submit,
+  } = useForm<FormState>(EMPTY_FORM, validateSupplier);
 
   const controls = useTableControls(items, {
     search: (item) => [
@@ -102,7 +113,7 @@ export const SuppliersCard: React.FC<Props> = ({
       inn: current.inn.trim() || undefined,
       contactPerson: current.contactPerson.trim() || undefined,
       phone: current.phone.trim() || undefined,
-      email: current.email.trim() || undefined,
+      email: current.email.trim().toLowerCase() || undefined,
     };
 
     try {
@@ -156,28 +167,48 @@ export const SuppliersCard: React.FC<Props> = ({
             <input
               placeholder="Название организации"
               value={values.name}
-              onChange={(e) => setValue('name', e.target.value)}
+              maxLength={120}
+              onChange={(e) => setValue('name', sanitizeFreeText(e.target.value))}
+              onBlur={() => {
+                setValue('name', values.name.trim());
+                touch('name');
+              }}
             />
           </FormField>
           <FormField error={errors.inn}>
             <input
               placeholder="ИНН"
               value={values.inn}
-              onChange={(e) => setValue('inn', e.target.value)}
+              maxLength={12}
+              inputMode="numeric"
+              onChange={(e) => setValue('inn', sanitizeInn(e.target.value))}
+              onBlur={() => {
+                setValue('inn', values.inn.trim());
+                touch('inn');
+              }}
             />
           </FormField>
           <FormField error={errors.contactPerson}>
             <input
               placeholder="Контактное лицо"
               value={values.contactPerson}
-              onChange={(e) => setValue('contactPerson', e.target.value)}
+              maxLength={120}
+              onChange={(e) => setValue('contactPerson', sanitizePerson(e.target.value))}
+              onBlur={() => {
+                setValue('contactPerson', values.contactPerson.trim());
+                touch('contactPerson');
+              }}
             />
           </FormField>
           <FormField error={errors.phone}>
-            <input
-              placeholder="Телефон"
+            <IMaskInput
+              mask="+{7} (000) 000-00-00"
+              placeholder="+7 (___) ___-__-__"
+              prepare={(value: string) => value.replace(/^\+?8/, '')}
+              inputMode="tel"
               value={values.phone}
-              onChange={(e) => setValue('phone', e.target.value)}
+              onAccept={(value: string) => setValue('phone', value)}
+              onBlur={() => touch('phone')}
             />
           </FormField>
           <div className="directory-form-row">
@@ -186,13 +217,18 @@ export const SuppliersCard: React.FC<Props> = ({
                 type="email"
                 placeholder="Email"
                 value={values.email}
-                onChange={(e) => setValue('email', e.target.value)}
+                maxLength={254}
+                onChange={(e) => setValue('email', sanitizeEmail(e.target.value))}
+                onBlur={() => {
+                  setValue('email', values.email.trim());
+                  touch('email');
+                }}
               />
             </FormField>
             <button
               type="submit"
               className="directory-add"
-              disabled={submitting}
+              disabled={submitting || hasVisibleErrors}
               aria-label={editingId ? 'Сохранить поставщика' : 'Добавить поставщика'}
               title={editingId ? 'Сохранить' : 'Добавить'}
             >

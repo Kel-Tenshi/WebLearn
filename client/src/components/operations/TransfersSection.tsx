@@ -10,7 +10,12 @@ import { Modal } from '../ui/Modal';
 import { useForm } from '../../hooks/useForm';
 import { useModalForm } from '../../hooks/useModalForm';
 import { useTableControls } from '../../hooks/useTableControls';
-import { collect, maxTextLength } from '../../utils/validation';
+import {
+  collect,
+  maxTextLength,
+  minTextLength,
+  sanitizeFreeText,
+} from '../../utils/validation';
 import { getStatusActions } from '../../config/statusMachine';
 import { displayPerson } from '../../utils/people';
 import { TRANSFER_STATUSES, toOptions } from '../../config/lists';
@@ -40,7 +45,10 @@ const validateTransfer = (values: FormState) =>
   collect({
     equipmentId: values.equipmentId ? undefined : 'Выберите оборудование',
     toLocationId: values.toLocationId ? undefined : 'Выберите, куда переместить оборудование',
-    reason: maxTextLength(values.reason, 200, 'Причина не должна превышать 200 символов'),
+    reason: values.reason.trim()
+      ? minTextLength(values.reason, 3, 'Причина должна содержать минимум 3 символа') ||
+        maxTextLength(values.reason, 1000, 'Причина не должна превышать 1000 символов')
+      : undefined,
   });
 
 export const TransfersSection: React.FC<Props> = ({
@@ -51,8 +59,17 @@ export const TransfersSection: React.FC<Props> = ({
   onCreate,
   onStatusChange,
 }) => {
-  const { values, errors, submitting, isDirty, setValue, reset, submit } =
-    useForm<FormState>(EMPTY_FORM, validateTransfer);
+  const {
+    values,
+    errors,
+    submitting,
+    isDirty,
+    hasVisibleErrors,
+    setValue,
+    touch,
+    reset,
+    submit,
+  } = useForm<FormState>(EMPTY_FORM, validateTransfer);
   const modal = useModalForm();
 
   useEffect(() => {
@@ -147,7 +164,12 @@ export const TransfersSection: React.FC<Props> = ({
               <input
                 placeholder="Основание перемещения"
                 value={values.reason}
-                onChange={(e) => setValue('reason', e.target.value)}
+                maxLength={1000}
+                onChange={(e) => setValue('reason', sanitizeFreeText(e.target.value))}
+                onBlur={() => {
+                  setValue('reason', values.reason.trim());
+                  touch('reason');
+                }}
               />
             </FormField>
             </div>
@@ -156,7 +178,11 @@ export const TransfersSection: React.FC<Props> = ({
               <button type="button" onClick={modal.requestClose} disabled={submitting}>
                 Отмена
               </button>
-              <button type="submit" className="primary" disabled={submitting}>
+              <button
+                type="submit"
+                className="primary"
+                disabled={submitting || hasVisibleErrors}
+              >
                 Переместить
               </button>
             </div>

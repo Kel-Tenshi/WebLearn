@@ -3,21 +3,55 @@ const requireRole = require('../../middleware/requireRole');
 const suppliersDb = require('../../db/suppliers');
 const { MANAGER_ROLES } = require('../../constants');
 const { isUniqueError, uniqueMessage } = require('../../utils/dbErrors');
+const {
+  isEmail,
+  isFreeText,
+  isInn,
+  isPerson,
+  isPhone,
+  normalizeEmail,
+  normalizePhone,
+  normalizeText,
+} = require('../../utils/validation');
 
 const router = express.Router();
 
 function validateBody(body) {
   const { name, inn, contactPerson, phone, email } = body || {};
 
-  if (!name || !String(name).trim()) return { error: 'Укажите название организации' };
+  const cleanName = normalizeText(name);
+  if (!cleanName) return { error: 'Укажите название организации' };
+  if (!isFreeText(cleanName, { min: 2, max: 120 })) {
+    return { error: 'Название: 2–120 символов без эмодзи и недопустимых знаков' };
+  }
+
+  const cleanInn = inn ? normalizeText(inn) : null;
+  if (cleanInn && !isInn(cleanInn)) {
+    return { error: 'ИНН: 10 или 12 цифр с корректной контрольной суммой' };
+  }
+
+  const cleanContactPerson = contactPerson ? normalizeText(contactPerson) : null;
+  if (cleanContactPerson && !isPerson(cleanContactPerson)) {
+    return { error: 'Контактное лицо: 2–120 букв одного алфавита, пробел, дефис, точка' };
+  }
+
+  const cleanPhone = phone ? normalizePhone(phone) : null;
+  if (cleanPhone && !isPhone(cleanPhone)) {
+    return { error: 'Телефон в формате +7 (XXX) XXX-XX-XX' };
+  }
+
+  const cleanEmail = email ? normalizeEmail(email) : null;
+  if (cleanEmail && !isEmail(cleanEmail)) {
+    return { error: 'Укажите корректный email' };
+  }
 
   return {
     data: {
-      name: String(name).trim(),
-      inn: inn ? String(inn).trim() : null,
-      contactPerson: contactPerson ? String(contactPerson).trim() : null,
-      phone: phone ? String(phone).trim() : null,
-      email: email ? String(email).trim() : null,
+      name: cleanName,
+      inn: cleanInn,
+      contactPerson: cleanContactPerson,
+      phone: cleanPhone,
+      email: cleanEmail,
     },
   };
 }

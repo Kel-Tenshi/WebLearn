@@ -155,7 +155,7 @@ test('заказы: создание, дубликат номера и пере�
   assert.equal(noFields.status, 400);
 
   const created = await manager.client.post('/api/operations/orders', {
-    orderNumber: 'ORD-TEST-001',
+    orderNumber: 'ORD-2024-901',
     supplierId: 1,
     title: 'Тестовая закупка',
     totalAmount: 1000,
@@ -165,7 +165,7 @@ test('заказы: создание, дубликат номера и пере�
   assert.equal(created.data.createdBy, 'manager');
 
   const duplicate = await manager.client.post('/api/operations/orders', {
-    orderNumber: 'ORD-TEST-001',
+    orderNumber: 'ORD-2024-901',
     title: 'Дубликат',
   });
   assert.equal(duplicate.status, 409);
@@ -197,7 +197,7 @@ test('заказы: создание, дубликат номера и пере�
 
 test('операции: сотрудник не может создавать заказы', async () => {
   const response = await employee.client.post('/api/operations/orders', {
-    orderNumber: 'ORD-DENIED',
+    orderNumber: 'ORD-2024-902',
     title: 'Нельзя',
   });
   assert.equal(response.status, 403);

@@ -48,7 +48,7 @@ test('заявки: валидация создания', async () => {
 
   const badPriority = await employee.client.post('/api/requests', {
     type: 'Ремонт',
-    title: 'Тест',
+    title: 'Тестовая заявка',
     priority: 'Очень высокий',
   });
   assert.equal(badPriority.status, 400);

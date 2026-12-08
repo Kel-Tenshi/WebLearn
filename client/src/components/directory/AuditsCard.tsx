@@ -8,7 +8,13 @@ import { ListToolbar } from '../ui/ListToolbar';
 import { Pagination } from '../ui/Pagination';
 import { useForm } from '../../hooks/useForm';
 import { useTableControls } from '../../hooks/useTableControls';
-import { collect, maxTextLength } from '../../utils/validation';
+import {
+  collect,
+  maxTextLength,
+  minTextLength,
+  sanitizeFreeText,
+  sanitizeServiceText,
+} from '../../utils/validation';
 import { getStatusActions } from '../../config/statusMachine';
 import { displayPerson } from '../../utils/people';
 import { AUDIT_STATUSES, toOptions } from '../../config/lists';
@@ -38,8 +44,14 @@ const EMPTY_FORM: FormState = { locationId: 0, auditor: '', notes: '' };
 const validateAudit = (values: FormState) =>
   collect({
     locationId: values.locationId ? undefined : 'Выберите локацию для инвентаризации',
-    auditor: maxTextLength(values.auditor, 120, 'Аудитор не должен превышать 120 символов'),
-    notes: maxTextLength(values.notes, 300, 'Примечание не должно превышать 300 символов'),
+    auditor: values.auditor.trim()
+      ? minTextLength(values.auditor, 2, 'Аудитор: минимум 2 символа') ||
+        maxTextLength(values.auditor, 120, 'Аудитор не должен превышать 120 символов')
+      : undefined,
+    notes: values.notes.trim()
+      ? minTextLength(values.notes, 3, 'Примечание: минимум 3 символа') ||
+        maxTextLength(values.notes, 1000, 'Примечание не должно превышать 1000 символов')
+      : undefined,
   });
 
 export const AuditsCard: React.FC<Props> = ({
@@ -49,8 +61,16 @@ export const AuditsCard: React.FC<Props> = ({
   onCreate,
   onStatusChange,
 }) => {
-  const { values, errors, submitting, setValue, reset, submit } =
-    useForm<FormState>(EMPTY_FORM, validateAudit);
+  const {
+    values,
+    errors,
+    submitting,
+    hasVisibleErrors,
+    setValue,
+    touch,
+    reset,
+    submit,
+  } = useForm<FormState>(EMPTY_FORM, validateAudit);
 
   const statusOptions = toOptions(AUDIT_STATUSES);
 
@@ -114,17 +134,33 @@ export const AuditsCard: React.FC<Props> = ({
             <input
               placeholder="Комиссия или ФИО"
               value={values.auditor}
-              onChange={(e) => setValue('auditor', e.target.value)}
+              maxLength={120}
+              onChange={(e) => setValue('auditor', sanitizeServiceText(e.target.value))}
+              onBlur={() => {
+                setValue('auditor', values.auditor.trim());
+                touch('auditor');
+              }}
             />
           </FormField>
           <FormField label="Примечание" error={errors.notes} className="field-grow">
             <input
               placeholder="Что проверяем"
               value={values.notes}
-              onChange={(e) => setValue('notes', e.target.value)}
+              maxLength={1000}
+              onChange={(e) => setValue('notes', sanitizeFreeText(e.target.value))}
+              onBlur={() => {
+                setValue('notes', values.notes.trim());
+                touch('notes');
+              }}
             />
           </FormField>
-          <button type="submit" className="primary" disabled={submitting}>Начать ревизию</button>
+          <button
+            type="submit"
+            className="primary"
+            disabled={submitting || hasVisibleErrors}
+          >
+            Начать ревизию
+          </button>
         </form>
       )}
       <ListToolbar

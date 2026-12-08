@@ -5,6 +5,13 @@ const { getSupplierById } = require('../../db/suppliers');
 const { ORDER_STATUSES, MANAGER_ROLES } = require('../../constants');
 const { getNextStatuses, canTransition } = require('../../stateMachine');
 const { isUniqueError, isForeignKeyError } = require('../../utils/dbErrors');
+const {
+  isFreeText,
+  isMoneyValue,
+  isOrderNumber,
+  normalizeOrderNumber,
+  normalizeText,
+} = require('../../utils/validation');
 
 const router = express.Router();
 
@@ -21,8 +28,29 @@ router.post('/', requireRole(...MANAGER_ROLES), async (req, res) => {
   try {
     const { orderNumber, supplierId, title, totalAmount } = req.body || {};
 
-    if (!orderNumber || !title) {
-      return res.status(400).json({ message: 'Укажите номер заказа и назначение' });
+    const cleanOrderNumber = normalizeOrderNumber(orderNumber);
+    if (!cleanOrderNumber) {
+      return res.status(400).json({ message: 'Укажите номер заказа' });
+    }
+    if (!isOrderNumber(cleanOrderNumber)) {
+      return res.status(400).json({ message: 'Номер заказа: 3–30 символов, буквы одного алфавита, цифры, - /' });
+    }
+
+    const cleanTitle = normalizeText(title);
+    if (!cleanTitle) {
+      return res.status(400).json({ message: 'Укажите назначение заказа' });
+    }
+    if (!isFreeText(cleanTitle, { min: 3, max: 200 })) {
+      return res.status(400).json({ message: 'Назначение: 3–200 символов без эмодзи и недопустимых знаков' });
+    }
+
+    if (!isMoneyValue(totalAmount)) {
+      return res.status(400).json({ message: 'Сумма: неотрицательное число, не больше 2 знаков после запятой' });
+    }
+
+    const duplicate = await ordersDb.getOrderByNumber(cleanOrderNumber);
+    if (duplicate) {
+      return res.status(409).json({ message: 'Заказ с таким номером уже существует' });
     }
 
     if (supplierId) {
@@ -33,10 +61,10 @@ router.post('/', requireRole(...MANAGER_ROLES), async (req, res) => {
     }
 
     const item = await ordersDb.addOrder({
-      orderNumber: String(orderNumber).trim(),
+      orderNumber: cleanOrderNumber,
       supplierId: supplierId ? Number(supplierId) : null,
-      title: String(title).trim(),
-      totalAmount: Number(totalAmount) || 0,
+      title: cleanTitle,
+      totalAmount: Number(String(totalAmount ?? '').replace(',', '.')) || 0,
       status: 'Черновик',
       createdBy: req.userLogin
     });

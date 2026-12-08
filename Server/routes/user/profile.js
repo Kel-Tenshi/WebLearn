@@ -13,6 +13,7 @@ const { deleteByUserId, saveRefreshToken } = require('../../db/tokens');
 const { verifyPassword } = require('../../utils/passwords');
 const authMiddleware = require('../../middleware/auth');
 const { COOKIE_REFRESH_NAME } = require('../../constants');
+const { isPerson, normalizeText } = require('../../utils/validation');
 
 const router = express.Router();
 
@@ -36,9 +37,11 @@ router.patch('/me', authMiddleware, async (req, res) => {
   try {
     const { fullName, departmentId } = req.body || {};
 
-    const cleanFullName = fullName ? String(fullName).trim() : '';
-    if (cleanFullName.length > 120) {
-      return res.status(400).json({ message: 'ФИО не должно превышать 120 символов' });
+    const cleanFullName = fullName ? normalizeText(fullName) : '';
+    if (cleanFullName && !isPerson(cleanFullName)) {
+      return res
+        .status(400)
+        .json({ message: 'ФИО: 2–120 букв одного алфавита, пробел, дефис, точка' });
     }
 
     let cleanDepartmentId = null;

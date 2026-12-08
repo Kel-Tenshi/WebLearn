@@ -3,20 +3,40 @@ const requireRole = require('../../middleware/requireRole');
 const categoriesDb = require('../../db/categories');
 const { MANAGER_ROLES } = require('../../constants');
 const { isUniqueError, uniqueMessage } = require('../../utils/dbErrors');
+const {
+  isCode,
+  isFreeText,
+  normalizeText,
+  normalizeUpper,
+} = require('../../utils/validation');
 
 const router = express.Router();
 
 function validateBody(body) {
   const { name, code, description } = body || {};
 
-  if (!name || !String(name).trim()) return { error: 'Укажите название категории' };
-  if (!code || !String(code).trim()) return { error: 'Укажите код категории' };
+  const cleanName = normalizeText(name);
+  if (!cleanName) return { error: 'Укажите название категории' };
+  if (!isFreeText(cleanName, { min: 2, max: 120 })) {
+    return { error: 'Название: 2–120 символов без эмодзи и недопустимых знаков' };
+  }
+
+  const cleanCode = normalizeUpper(code);
+  if (!cleanCode) return { error: 'Укажите код категории' };
+  if (!isCode(cleanCode)) {
+    return { error: 'Код: 2–10 символов, буквы одного алфавита, цифры и один дефис' };
+  }
+
+  const cleanDescription = description ? normalizeText(description) : null;
+  if (cleanDescription && !isFreeText(cleanDescription, { min: 3, max: 1000 })) {
+    return { error: 'Описание: 3–1000 символов без эмодзи и недопустимых знаков' };
+  }
 
   return {
     data: {
-      name: String(name).trim(),
-      code: String(code).trim(),
-      description: description ? String(description).trim() : null,
+      name: cleanName,
+      code: cleanCode,
+      description: cleanDescription,
     },
   };
 }

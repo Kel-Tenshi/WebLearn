@@ -5,6 +5,11 @@ const { getEquipmentById } = require('../../db/equipment');
 const { MAINTENANCE_TYPES, MAINTENANCE_STATUSES, MANAGER_ROLES } = require('../../constants');
 const { getNextStatuses, canTransition } = require('../../stateMachine');
 const { isForeignKeyError } = require('../../utils/dbErrors');
+const {
+  isFreeText,
+  isMoneyValue,
+  normalizeText,
+} = require('../../utils/validation');
 
 const router = express.Router();
 
@@ -29,6 +34,20 @@ router.post('/', requireRole(...MANAGER_ROLES), async (req, res) => {
       return res.status(400).json({ message: 'Недопустимый вид обслуживания' });
     }
 
+    const cleanPerformer = performer ? normalizeText(performer) : req.userLogin;
+    if (!isFreeText(cleanPerformer, { min: 2, max: 120, allowLogin: true })) {
+      return res.status(400).json({ message: 'Исполнитель: 2–120 символов без недопустимых знаков' });
+    }
+
+    const cleanDescription = description ? normalizeText(description) : null;
+    if (cleanDescription && !isFreeText(cleanDescription, { min: 3, max: 1000 })) {
+      return res.status(400).json({ message: 'Описание: 3–1000 символов без эмодзи и недопустимых знаков' });
+    }
+
+    if (!isMoneyValue(cost)) {
+      return res.status(400).json({ message: 'Стоимость: неотрицательное число, не больше 2 знаков после запятой' });
+    }
+
     const equipment = await getEquipmentById(Number(equipmentId));
     if (!equipment) {
       return res.status(404).json({ message: 'Оборудование не найдено' });
@@ -37,9 +56,9 @@ router.post('/', requireRole(...MANAGER_ROLES), async (req, res) => {
     const item = await maintenanceDb.addMaintenanceLog({
       equipmentId: Number(equipmentId),
       maintenanceType,
-      performer: performer ? String(performer).trim() : req.userLogin,
-      cost: Number(cost) || 0,
-      description,
+      performer: cleanPerformer,
+      cost: Number(String(cost ?? '').replace(',', '.')) || 0,
+      description: cleanDescription,
       status: 'Запланировано'
     });
 

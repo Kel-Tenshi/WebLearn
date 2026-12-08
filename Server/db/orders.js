@@ -26,6 +26,18 @@ module.exports = {
     }
   },
 
+  getOrderByNumber: async (orderNumber) => {
+    try {
+      return await getDb().get(
+        'SELECT * FROM orders WHERE UPPER(orderNumber) = UPPER(?)',
+        orderNumber
+      );
+    } catch (error) {
+      console.error('db/orders getOrderByNumber:', error);
+      throw error;
+    }
+  },
+
   addOrder: async ({ orderNumber, supplierId, title, totalAmount, status, createdBy }) => {
     try {
       const orderDate = new Date().toISOString().slice(0, 10);

@@ -6,10 +6,13 @@ import { Pagination } from '../ui/Pagination';
 import { useForm } from '../../hooks/useForm';
 import { useTableControls } from '../../hooks/useTableControls';
 import {
+  codeError,
   collect,
   maxTextLength,
   minTextLength,
   requiredText,
+  sanitizeCode,
+  sanitizeFreeText,
 } from '../../utils/validation';
 
 interface CategoryData {
@@ -38,11 +41,15 @@ const validateCategory = (values: FormState) =>
   collect({
     code:
       requiredText(values.code, 'Укажите код категории') ||
-      minTextLength(values.code, 2, 'Код должен содержать минимум 2 символа'),
+      codeError(values.code),
     name:
       requiredText(values.name, 'Укажите название категории') ||
-      minTextLength(values.name, 2, 'Название должно содержать минимум 2 символа'),
-    description: maxTextLength(values.description, 300, 'Описание не должно превышать 300 символов'),
+      minTextLength(values.name, 2, 'Название должно содержать минимум 2 символа') ||
+      maxTextLength(values.name, 120, 'Название не должно превышать 120 символов'),
+    description: values.description.trim()
+      ? minTextLength(values.description, 3, 'Описание должно содержать минимум 3 символа') ||
+        maxTextLength(values.description, 1000, 'Описание не должно превышать 1000 символов')
+      : undefined,
   });
 
 export const CategoriesCard: React.FC<Props> = ({
@@ -53,8 +60,17 @@ export const CategoriesCard: React.FC<Props> = ({
   onDelete,
 }) => {
   const [editingId, setEditingId] = useState<number | null>(null);
-  const { values, errors, submitting, setValue, replace, reset, submit } =
-    useForm<FormState>(EMPTY_FORM, validateCategory);
+  const {
+    values,
+    errors,
+    submitting,
+    hasVisibleErrors,
+    setValue,
+    touch,
+    replace,
+    reset,
+    submit,
+  } = useForm<FormState>(EMPTY_FORM, validateCategory);
 
   const controls = useTableControls(items, {
     search: (item) => [item.name, item.code, item.description],
@@ -79,7 +95,7 @@ export const CategoriesCard: React.FC<Props> = ({
   const handleSubmit = submit(async (current) => {
     const payload: CategoryData = {
       name: current.name.trim(),
-      code: current.code.trim(),
+      code: current.code.trim().toUpperCase(),
       description: current.description.trim() || undefined,
     };
 
@@ -134,14 +150,24 @@ export const CategoriesCard: React.FC<Props> = ({
             <input
               placeholder="Код"
               value={values.code}
-              onChange={(e) => setValue('code', e.target.value)}
+              maxLength={10}
+              onChange={(e) => setValue('code', sanitizeCode(e.target.value))}
+              onBlur={() => {
+                setValue('code', values.code.trim());
+                touch('code');
+              }}
             />
           </FormField>
           <FormField error={errors.name}>
             <input
               placeholder="Название"
               value={values.name}
-              onChange={(e) => setValue('name', e.target.value)}
+              maxLength={120}
+              onChange={(e) => setValue('name', sanitizeFreeText(e.target.value))}
+              onBlur={() => {
+                setValue('name', values.name.trim());
+                touch('name');
+              }}
             />
           </FormField>
           <div className="directory-form-row">
@@ -149,13 +175,18 @@ export const CategoriesCard: React.FC<Props> = ({
               <input
                 placeholder="Описание"
                 value={values.description}
-                onChange={(e) => setValue('description', e.target.value)}
+                maxLength={1000}
+                onChange={(e) => setValue('description', sanitizeFreeText(e.target.value))}
+                onBlur={() => {
+                  setValue('description', values.description.trim());
+                  touch('description');
+                }}
               />
             </FormField>
             <button
               type="submit"
               className="directory-add"
-              disabled={submitting}
+              disabled={submitting || hasVisibleErrors}
               aria-label={editingId ? 'Сохранить категорию' : 'Добавить категорию'}
               title={editingId ? 'Сохранить' : 'Добавить'}
             >

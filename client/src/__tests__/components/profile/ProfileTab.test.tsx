@@ -71,16 +71,15 @@ describe('ProfileTab', () => {
     });
   });
 
-  test('валидация: слишком длинное ФИО', async () => {
+  test('ФИО ограничено 120 символами', async () => {
     await renderProfile();
 
     const nameInput = screen.getByPlaceholderText('Иванов Иван Иванович');
+    expect(nameInput).toHaveAttribute('maxLength', '120');
+
     await userEvent.clear(nameInput);
     await userEvent.type(nameInput, 'Ф'.repeat(121));
-    await userEvent.click(screen.getByRole('button', { name: 'Сохранить профиль' }));
-
-    expect(await screen.findByText(/не должно превышать 120/)).toBeInTheDocument();
-    expect(userApi.updateProfile).not.toHaveBeenCalled();
+    expect((nameInput as HTMLInputElement).value).toHaveLength(120);
   });
 
   test('валидация пароля: несовпадение', async () => {

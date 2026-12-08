@@ -42,19 +42,19 @@ test('оборудование: валидация создания', async () =
   assert.equal(noInv.status, 400);
   assert.match(noInv.data.message, /инвентарный номер/);
 
-  const noName = await manager.client.post('/api/equipment', { invNumber: 'ИНВ-X' });
+  const noName = await manager.client.post('/api/equipment', { invNumber: 'ИНВ-000900' });
   assert.equal(noName.status, 400);
   assert.match(noName.data.message, /наименование/);
 
   const badStatus = await manager.client.post('/api/equipment', {
-    invNumber: 'ИНВ-X',
+    invNumber: 'ИНВ-000900',
     name: 'Плохой статус',
     status: 'Неизвестно',
   });
   assert.equal(badStatus.status, 400);
 
   const repairOnCreate = await manager.client.post('/api/equipment', {
-    invNumber: 'ИНВ-X',
+    invNumber: 'ИНВ-000900',
     name: 'Сразу в ремонт',
     status: 'В ремонте',
   });
@@ -62,19 +62,68 @@ test('оборудование: валидация создания', async () =
   assert.match(repairOnCreate.data.message, /только со статусом/);
 });
 
+test('оборудование: валидация форматов полей', async () => {
+  const badInv = await manager.client.post('/api/equipment', {
+    invNumber: 'ИНВ-0040FFAD!!',
+    name: 'Плохой номер',
+  });
+  assert.equal(badInv.status, 400);
+  assert.match(badInv.data.message, /Инвентарный номер/);
+
+  const badSerial = await manager.client.post('/api/equipment', {
+    invNumber: 'ИНВ-000910',
+    serialNumber: 'SN 16K20',
+    name: 'Плохой серийник',
+  });
+  assert.equal(badSerial.status, 400);
+  assert.match(badSerial.data.message, /Серийный номер/);
+
+  const badName = await manager.client.post('/api/equipment', {
+    invNumber: 'ИНВ-000911',
+    name: 'Станок 😀',
+  });
+  assert.equal(badName.status, 400);
+  assert.match(badName.data.message, /Наименование/);
+
+  const badCost = await manager.client.post('/api/equipment', {
+    invNumber: 'ИНВ-000912',
+    name: 'Плохая стоимость',
+    purchaseCost: -5,
+  });
+  assert.equal(badCost.status, 400);
+  assert.match(badCost.data.message, /Стоимость/);
+});
+
+test('оборудование: инвентарный номер уникален без учёта регистра', async () => {
+  const created = await manager.client.post('/api/equipment', {
+    invNumber: 'ИНВ-000913',
+    name: 'Проверка регистра',
+  });
+  assert.equal(created.status, 201);
+
+  const duplicate = await manager.client.post('/api/equipment', {
+    invNumber: 'инв-000913',
+    name: 'Дубликат в нижнем регистре',
+  });
+  assert.equal(duplicate.status, 409);
+  assert.match(duplicate.data.message, /уже существует/);
+
+  await manager.client.delete(`/api/equipment/${created.data.id}`);
+});
+
 test('оборудование: создание, дубликат и удаление', async () => {
   const created = await manager.client.post('/api/equipment', {
-    invNumber: 'ИНВ-NEW-001',
+    invNumber: 'ИНВ-000901',
     serialNumber: 'SN-NEW',
     name: 'Новый тестовый прибор',
     status: 'Работает',
     purchaseCost: 1000,
   });
   assert.equal(created.status, 201);
-  assert.equal(created.data.invNumber, 'ИНВ-NEW-001');
+  assert.equal(created.data.invNumber, 'ИНВ-000901');
 
   const duplicate = await manager.client.post('/api/equipment', {
-    invNumber: 'ИНВ-NEW-001',
+    invNumber: 'ИНВ-000901',
     name: 'Дубликат',
   });
   assert.equal(duplicate.status, 409);
@@ -88,7 +137,7 @@ test('оборудование: создание, дубликат и удале
 
 test('оборудование: редактирование не стирает дату ввода в эксплуатацию', async () => {
   const created = await manager.client.post('/api/equipment', {
-    invNumber: 'ИНВ-DATE-001',
+    invNumber: 'ИНВ-000902',
     name: 'Прибор с датой',
     commissioningDate: '2022-05-06',
   });
@@ -97,7 +146,7 @@ test('оборудование: редактирование не стирает
 
   // Форма редактирования не отправляет commissioningDate — поле должно сохраниться
   const updated = await manager.client.put(`/api/equipment/${created.data.id}`, {
-    invNumber: 'ИНВ-DATE-001',
+    invNumber: 'ИНВ-000902',
     name: 'Прибор с датой',
     status: 'Работает',
   });
@@ -129,7 +178,7 @@ test('оборудование: запрет недопустимого пере
 
 test('оборудование: сотрудник не может менять реестр', async () => {
   const response = await employee.client.post('/api/equipment', {
-    invNumber: 'ИНВ-EMPLOYEE',
+    invNumber: 'ИНВ-000903',
     name: 'Не должно создаться',
   });
   assert.equal(response.status, 403);

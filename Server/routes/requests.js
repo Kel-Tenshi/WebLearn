@@ -9,6 +9,7 @@ const { getEquipmentById } = require('../db/equipment');
 const authMiddleware = require('../middleware/auth');
 const { REQUEST_TYPES, REQUEST_PRIORITIES, REQUEST_STATUSES } = require('../constants');
 const { isForeignKeyError } = require('../utils/dbErrors');
+const { isFreeText, normalizeText } = require('../utils/validation');
 const { getNextStatuses, canTransition } = require('../stateMachine');
 
 const requestsRouter = express.Router();
@@ -33,8 +34,13 @@ requestsRouter.post('/', async (req, res) => {
     if (!REQUEST_TYPES.includes(type)) {
       return res.status(400).json({ message: `Недопустимый тип заявки: ${REQUEST_TYPES.join(', ')}` });
     }
-    if (!title || !String(title).trim()) {
+
+    const cleanTitle = normalizeText(title);
+    if (!cleanTitle) {
       return res.status(400).json({ message: 'Укажите тему заявки' });
+    }
+    if (!isFreeText(cleanTitle, { min: 5, max: 200 })) {
+      return res.status(400).json({ message: 'Тема: 5–200 символов без эмодзи и недопустимых знаков' });
     }
 
     const cleanPriority = priority || 'Средний';
@@ -44,7 +50,10 @@ requestsRouter.post('/', async (req, res) => {
 
     let cleanApplicant = req.userLogin;
     if (req.userRole !== 'employee' && applicant && String(applicant).trim()) {
-      cleanApplicant = String(applicant).trim();
+      cleanApplicant = normalizeText(applicant);
+      if (!isFreeText(cleanApplicant, { max: 120, allowLogin: true })) {
+        return res.status(400).json({ message: 'Заявитель: до 120 символов без недопустимых знаков' });
+      }
     }
 
     if (equipmentId) {
@@ -56,7 +65,7 @@ requestsRouter.post('/', async (req, res) => {
 
     const created = await addRequest({
       type,
-      title: String(title).trim(),
+      title: cleanTitle,
       applicant: cleanApplicant,
       equipmentId: equipmentId ? Number(equipmentId) : null,
       priority: cleanPriority

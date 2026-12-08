@@ -4,20 +4,40 @@ const locationsDb = require('../../db/locations');
 const departmentsDb = require('../../db/departments');
 const { MANAGER_ROLES } = require('../../constants');
 const { isForeignKeyError } = require('../../utils/dbErrors');
+const {
+  isFreeText,
+  isRoom,
+  normalizeText,
+  normalizeUpper,
+} = require('../../utils/validation');
 
 const router = express.Router();
 
 function validateBody(body) {
   const { name, building, room, departmentId } = body || {};
 
-  if (!name || !String(name).trim()) return { error: 'Укажите название локации' };
-  if (!building || !String(building).trim()) return { error: 'Укажите здание' };
+  const cleanName = normalizeText(name);
+  if (!cleanName) return { error: 'Укажите название локации' };
+  if (!isFreeText(cleanName, { min: 2, max: 120 })) {
+    return { error: 'Название: 2–120 символов без эмодзи и недопустимых знаков' };
+  }
+
+  const cleanBuilding = normalizeText(building);
+  if (!cleanBuilding) return { error: 'Укажите здание' };
+  if (!isFreeText(cleanBuilding, { min: 1, max: 40 })) {
+    return { error: 'Здание: 1–40 символов без недопустимых знаков' };
+  }
+
+  const cleanRoom = room ? normalizeUpper(room) : null;
+  if (cleanRoom && !isRoom(cleanRoom)) {
+    return { error: 'Помещение: 1–10 символов, буквы одного алфавита, цифры, пробел, . - /' };
+  }
 
   return {
     data: {
-      name: String(name).trim(),
-      building: String(building).trim(),
-      room: room ? String(room).trim() : null,
+      name: cleanName,
+      building: cleanBuilding,
+      room: cleanRoom,
       departmentId: departmentId ? Number(departmentId) : null,
     },
   };
