@@ -184,6 +184,13 @@
   animation: tooltipFade 0.15s ease-out;
 }
 
+/* Если сверху нет места (первый ряд полей в модалке), тултип раскрывается
+   вниз: иначе он обрезается верхней границей .modal-body. */
+.field-tooltip[data-placement='bottom'] {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+
 .tooltip-icon {
   flex: 0 0 auto;
   width: 14px;
@@ -210,6 +217,13 @@
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
   border-top: 5px solid var(--danger-solid);
+}
+
+.field-tooltip[data-placement='bottom'] .tooltip-arrow {
+  top: auto;
+  bottom: 100%;
+  border-top: none;
+  border-bottom: 5px solid var(--danger-solid);
 }
 
 @keyframes tooltipFade {
