@@ -1,3 +1,37 @@
+/* Роль в таблице пользователей: бейдж + явный режим редактирования */
+.user-role-cell,
+.user-role-edit {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.user-role-note {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.user-role-trigger {
+  font-size: 12px;
+}
+
+.user-role-edit select {
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .user-role-cell,
+  .user-role-edit {
+    justify-content: flex-end;
+  }
+
+  .user-role-edit select {
+    min-height: 44px;
+  }
+}
+
 /* Опасная зона в панели администратора */
 .danger-zone {
   margin-top: 20px;

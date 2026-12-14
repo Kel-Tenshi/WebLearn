@@ -5,14 +5,42 @@ import { UsersTable } from '../../../components/users/UsersTable';
 import { User } from '../../../types';
 
 const users: User[] = [
-  { id: 1, login: 'root', role: 'root', fullName: 'Владелец системы' },
-  { id: 2, login: 'admin', role: 'admin', fullName: 'Администратор Системы' },
-  { id: 3, login: 'manager', role: 'manager', fullName: 'Иванов Иван Иванович' },
-  { id: 4, login: 'user', role: 'employee', fullName: 'Петров Алексей Сергеевич' },
+  {
+    id: 1,
+    login: 'root',
+    role: 'root',
+    fullName: 'Владелец системы',
+    departmentName: 'Складской комплекс',
+    createdAt: '2026-12-08 20:00:00',
+  },
+  {
+    id: 2,
+    login: 'admin',
+    role: 'admin',
+    fullName: 'Администратор Системы',
+    departmentName: 'Складской комплекс',
+    createdAt: '2026-12-08 20:00:00',
+  },
+  {
+    id: 3,
+    login: 'manager',
+    role: 'manager',
+    fullName: 'Иванов Иван Иванович',
+    departmentName: 'Производственный цех №1',
+    createdAt: '2026-12-08 20:00:00',
+  },
+  {
+    id: 4,
+    login: 'user',
+    role: 'employee',
+    fullName: 'Петров Алексей Сергеевич',
+    departmentName: 'Лаборатория неразрушающего контроля',
+    createdAt: '2026-12-08 20:00:00',
+  },
 ];
 
 describe('UsersTable', () => {
-  test('root видит всех, защищённый аккаунт нельзя изменить или удалить', () => {
+  test('показывает подразделение, дату и роль бейджем; root защищён', () => {
     render(
       <UsersTable
         users={users}
@@ -22,17 +50,19 @@ describe('UsersTable', () => {
       />
     );
 
-    expect(screen.getByText(/Владелец системы \(вы\) · защищён/)).toBeInTheDocument();
+    const rootRow = screen.getByText('root').closest('tr') as HTMLElement;
+    expect(within(rootRow).getByText('Складской комплекс')).toBeInTheDocument();
+    expect(within(rootRow).getByText('08.12.2026')).toBeInTheDocument();
+    expect(within(rootRow).getByText('(вы)')).toBeInTheDocument();
+    expect(within(rootRow).getByText('защищён')).toBeInTheDocument();
+    expect(within(rootRow).queryByRole('button', { name: /Изменить роль/ })).not.toBeInTheDocument();
 
     const adminRow = screen.getByText('admin').closest('tr') as HTMLElement;
-    expect(within(adminRow).getByRole('combobox')).toBeInTheDocument();
+    expect(within(adminRow).getByRole('button', { name: 'Изменить роль: admin' })).toBeInTheDocument();
     expect(within(adminRow).getByRole('button', { name: 'Удалить' })).toBeInTheDocument();
-
-    const options = screen.getAllByRole('option').map((option) => option.textContent);
-    expect(options).toContain('Администратор');
   });
 
-  test('admin не может назначать администраторов и трогать admin/root', () => {
+  test('admin не может назначать администраторов и трогать admin/root', async () => {
     render(
       <UsersTable
         users={users}
@@ -42,18 +72,18 @@ describe('UsersTable', () => {
       />
     );
 
-    expect(screen.getByText(/Администратор \(вы\)/)).toBeInTheDocument();
-    expect(screen.queryByRole('option', { name: 'Администратор' })).not.toBeInTheDocument();
-
     const adminRow = screen.getByText('admin').closest('tr') as HTMLElement;
-    expect(within(adminRow).queryByRole('combobox')).not.toBeInTheDocument();
+    expect(within(adminRow).getByText('(вы)')).toBeInTheDocument();
     expect(within(adminRow).queryByRole('button')).not.toBeInTheDocument();
 
     // Удалять можно только сотрудников и менеджеров
     expect(screen.getAllByRole('button', { name: 'Удалить' })).toHaveLength(2);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Изменить роль: user' }));
+    expect(screen.queryByRole('option', { name: 'Администратор' })).not.toBeInTheDocument();
   });
 
-  test('смена роли передаёт id и новую роль', async () => {
+  test('смена роли по кнопке «Изменить» и подтверждению передаёт id и новую роль', async () => {
     const onRoleChange = jest.fn();
     render(
       <UsersTable
@@ -64,8 +94,9 @@ describe('UsersTable', () => {
       />
     );
 
-    const selects = screen.getAllByRole('combobox');
-    await userEvent.selectOptions(selects[1], 'manager');
+    await userEvent.click(screen.getByRole('button', { name: 'Изменить роль: user' }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Роль для user' }), 'manager');
+    await userEvent.click(screen.getByRole('button', { name: 'Сохранить роль: user' }));
 
     expect(onRoleChange).toHaveBeenCalledWith(4, 'manager');
   });

@@ -76,11 +76,17 @@ describe('DirectoryTab', () => {
 
     const card = screen.getByRole('heading', { name: 'Подразделения' }).closest('.card') as HTMLElement;
 
-    await userEvent.type(within(card).getByPlaceholderText('Код'), 'DEP-QA');
-    await userEvent.type(within(card).getByPlaceholderText('Название'), 'Отдел тестирования');
     await userEvent.click(
       within(card).getByRole('button', { name: 'Добавить подразделение' })
     );
+
+    const dialog = screen.getByRole('dialog');
+    await userEvent.type(within(dialog).getByPlaceholderText('DEP-IT'), 'DEP-QA');
+    await userEvent.type(
+      within(dialog).getByPlaceholderText('Отдел информационных технологий'),
+      'Отдел тестирования'
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Добавить' }));
 
     await waitFor(() => {
       expect(createDepartment).toHaveBeenCalledWith({

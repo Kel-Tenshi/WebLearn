@@ -117,4 +117,19 @@ describe('Navbar', () => {
       'false'
     );
   });
+
+  test('клик по бэкдропу закрывает открытое меню', async () => {
+    renderNavbar(employeeUser);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Открыть меню' }));
+    const backdrop = document.querySelector('.nav-drawer-backdrop') as HTMLElement;
+    expect(backdrop).toBeInTheDocument();
+
+    await userEvent.click(backdrop);
+
+    expect(screen.getByRole('button', { name: 'Открыть меню' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
 });

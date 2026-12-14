@@ -22,7 +22,8 @@ export const OperationsTab: React.FC<{ user: User }> = ({ user }) => {
   const { section } = useParams<{ section: string }>();
   const navigate = useNavigate();
 
-  const current = SECTIONS.some((item) => item.key === section) ? section : 'maintenance';
+  const activeSection = SECTIONS.find((item) => item.key === section) || SECTIONS[0];
+  const current = activeSection.key;
 
   if (section !== current) {
     return <Navigate to={`/operations/${current}`} replace />;
@@ -31,8 +32,8 @@ export const OperationsTab: React.FC<{ user: User }> = ({ user }) => {
   return (
     <div className="tab-container">
       <PageHeader
-        title="Операции"
-        description={SECTION_DESCRIPTIONS[current || 'maintenance']}
+        title={`Операции — ${activeSection.label}`}
+        description={SECTION_DESCRIPTIONS[current]}
       />
 
       <div className="sub-nav">

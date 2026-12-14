@@ -22,6 +22,10 @@ async function runMigrations(db) {
     'mustChangePassword',
     'INTEGER NOT NULL DEFAULT 0'
   );
+  await addColumnIfMissing(db, 'users', 'createdAt', 'TEXT');
+  await db.exec(
+    "UPDATE users SET createdAt = datetime('now', 'localtime') WHERE createdAt IS NULL"
+  );
   await addColumnIfMissing(db, 'equipment', 'serialNumber', 'TEXT');
   await addColumnIfMissing(
     db,

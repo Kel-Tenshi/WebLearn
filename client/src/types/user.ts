@@ -6,5 +6,7 @@ export interface User {
   role: UserRole;
   fullName?: string | null;
   departmentId?: number | null;
+  departmentName?: string | null;
+  createdAt?: string | null;
   mustChangePassword?: boolean;
 }

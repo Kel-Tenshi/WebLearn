@@ -46,19 +46,26 @@ describe('RequestsTable', () => {
     expect(screen.getByText('АО ЛабСервис')).toBeInTheDocument();
   });
 
-  test('менеджер видит все действия по статусу', () => {
+  test('менеджер видит основное действие и меню остальных переходов', async () => {
+    const onStatusChange = jest.fn();
     render(
       <RequestsTable
         requests={[baseRequest]}
         canManage
         currentUserLogin="manager"
-        onStatusChange={jest.fn()}
+        onStatusChange={onStatusChange}
       />
     );
 
     expect(screen.getByRole('button', { name: 'Одобрить' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Отклонить' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Другие действия' }));
     expect(screen.getByRole('button', { name: 'Отклонить' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Отменить' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Отклонить' }));
+    expect(onStatusChange).toHaveBeenCalledWith(1, 'Отклонено');
   });
 
   test('сотрудник может отменить только свою активную заявку', async () => {

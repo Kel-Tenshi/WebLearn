@@ -12,7 +12,7 @@ module.exports = {
     try {
       const hashedPassword = hashPassword(password);
       const result = await getDb().run(
-        `INSERT INTO ${TABLE_NAME} (login, password, role, fullName) VALUES (?, ?, ?, ?)`,
+        `INSERT INTO ${TABLE_NAME} (login, password, role, fullName, createdAt) VALUES (?, ?, ?, ?, datetime('now', 'localtime'))`,
         login,
         hashedPassword,
         role,
@@ -43,7 +43,10 @@ module.exports = {
   getUsers: async () => {
     try {
       return await getDb().all(
-        `SELECT id, login, role, fullName, departmentId FROM ${TABLE_NAME} ORDER BY id`
+        `SELECT u.id, u.login, u.role, u.fullName, u.departmentId, d.name AS departmentName, u.createdAt
+         FROM ${TABLE_NAME} u
+         LEFT JOIN departments d ON u.departmentId = d.id
+         ORDER BY u.id`
       );
     } catch (error) {
       console.error('db/users getUsers:', error);

@@ -28,7 +28,7 @@ async function seedRootUser(db) {
   const { password, mustChangePassword } = resolveRootAccount();
 
   await db.run(
-    'INSERT INTO users (login, password, role, fullName, departmentId, mustChangePassword) VALUES (?, ?, ?, ?, ?, ?)',
+    "INSERT INTO users (login, password, role, fullName, departmentId, mustChangePassword, createdAt) VALUES (?, ?, ?, ?, ?, ?, datetime('now', 'localtime'))",
     'root',
     hashPassword(password),
     'root',
@@ -98,7 +98,7 @@ async function seedDemoData(db) {
     const exists = await db.get('SELECT id FROM users WHERE login = ?', demo.login);
     if (!exists) {
       await db.run(
-        'INSERT INTO users (login, password, role, fullName, departmentId) VALUES (?, ?, ?, ?, ?)',
+        "INSERT INTO users (login, password, role, fullName, departmentId, createdAt) VALUES (?, ?, ?, ?, ?, datetime('now', 'localtime'))",
         [demo.login, hashPassword(demo.password), demo.role, demo.fullName, demo.departmentId]
       );
       demoUsersCreated = true;

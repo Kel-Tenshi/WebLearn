@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { ArrowUpDown, Check, Pencil, Plus, Trash2, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { Category } from '../../types';
 import { FormField } from '../ui/FormField';
 import { EmptyState } from '../ui/EmptyState';
-import { Pagination } from '../ui/Pagination';
+import { DirectoryCardShell } from './DirectoryCardShell';
 import { useForm } from '../../hooks/useForm';
+import { useModalForm } from '../../hooks/useModalForm';
 import { useTableControls } from '../../hooks/useTableControls';
 import {
   codeError,
@@ -61,10 +62,12 @@ export const CategoriesCard: React.FC<Props> = ({
   onDelete,
 }) => {
   const [editingId, setEditingId] = useState<number | null>(null);
+  const modal = useModalForm();
   const {
     values,
     errors,
     submitting,
+    isDirty,
     hasVisibleErrors,
     setValue,
     touch,
@@ -73,11 +76,21 @@ export const CategoriesCard: React.FC<Props> = ({
     submit,
   } = useForm<FormState>(EMPTY_FORM, validateCategory);
 
+  useEffect(() => {
+    modal.setDirty(isDirty);
+  }, [isDirty, modal.setDirty]);
+
   const controls = useTableControls(items, {
     search: (item) => [item.name, item.code, item.description],
     sorters: { name: (item) => item.name },
     initialPageSize: 6,
   });
+
+  const openCreate = () => {
+    setEditingId(null);
+    reset();
+    modal.openModal();
+  };
 
   const startEdit = (item: Category) => {
     setEditingId(item.id);
@@ -86,11 +99,14 @@ export const CategoriesCard: React.FC<Props> = ({
       code: item.code,
       description: item.description || '',
     });
+    modal.openModal();
   };
 
-  const cancelEdit = () => {
-    setEditingId(null);
-    reset();
+  const requestClose = async () => {
+    if (await modal.requestClose()) {
+      setEditingId(null);
+      reset();
+    }
   };
 
   const handleSubmit = submit(async (current) => {
@@ -106,6 +122,7 @@ export const CategoriesCard: React.FC<Props> = ({
       } else {
         await onCreate(payload);
       }
+      modal.closeModal();
       setEditingId(null);
       reset();
     } catch {
@@ -114,42 +131,36 @@ export const CategoriesCard: React.FC<Props> = ({
   });
 
   return (
-    <div className="card directory-card">
-      <div className="directory-card-head">
-        <h4>Категории оборудования</h4>
-        <span className="directory-card-tools">
-          {editingId && <span className="directory-editing">редактирование</span>}
-          <span className="directory-count">
-            {controls.hasActiveFilters ? `${controls.filteredTotal}/${items.length}` : items.length}
-          </span>
-          <button
-            type="button"
-            className="icon-action"
-            onClick={() => controls.toggleSort('name')}
-            aria-label="Сортировать по названию"
-            title={controls.sortDir === 'asc' ? 'По названию: А → Я' : 'По названию: Я → А'}
-          >
-            <ArrowUpDown size={14} aria-hidden="true" />
-          </button>
-        </span>
-      </div>
-
-      {items.length > 0 && (
-        <input
-          type="search"
-          className="directory-search"
-          placeholder="Поиск по категориям…"
-          value={controls.search}
-          onChange={(e) => controls.setSearch(e.target.value)}
-          aria-label="Поиск по категориям"
-        />
-      )}
-
-      {canManage && (
-        <form onSubmit={handleSubmit} className="directory-form" noValidate>
-          <FormField error={errors.code}>
+    <DirectoryCardShell
+      title="Категории оборудования"
+      totalCount={items.length}
+      filteredCount={controls.filteredTotal}
+      hasActiveFilters={controls.hasActiveFilters}
+      canManage={canManage}
+      addLabel="Добавить категорию"
+      onAdd={openCreate}
+      search={controls.search}
+      onSearchChange={controls.setSearch}
+      searchPlaceholder="Поиск по категориям…"
+      searchAriaLabel="Поиск по категориям"
+      sortKey={controls.sortKey}
+      sortDir={controls.sortDir}
+      onToggleSort={() => controls.toggleSort('name')}
+      page={controls.page}
+      pageCount={controls.pageCount}
+      pageSize={controls.pageSize}
+      from={controls.from}
+      to={controls.to}
+      onPageChange={controls.setPage}
+      onPageSizeChange={controls.setPageSize}
+      modalOpen={modal.open}
+      modalTitle={editingId ? 'Редактировать категорию' : 'Новая категория'}
+      onCloseModal={requestClose}
+      modalContent={
+        <form onSubmit={handleSubmit} className="modal-form directory-modal-form" noValidate>
+          <FormField label="Код *" error={errors.code}>
             <input
-              placeholder="Код"
+              placeholder="CAT-MEAS"
               value={values.code}
               maxLength={10}
               onChange={(e) => setValue('code', sanitizeCode(e.target.value))}
@@ -159,9 +170,9 @@ export const CategoriesCard: React.FC<Props> = ({
               }}
             />
           </FormField>
-          <FormField error={errors.name}>
+          <FormField label="Название *" error={errors.name}>
             <input
-              placeholder="Название"
+              placeholder="Измерительные приборы"
               value={values.name}
               maxLength={120}
               onChange={(e) => setValue('name', sanitizeFreeText(e.target.value))}
@@ -171,43 +182,34 @@ export const CategoriesCard: React.FC<Props> = ({
               }}
             />
           </FormField>
-          <div className="directory-form-row">
-            <FormField error={errors.description}>
-              <input
-                placeholder="Описание"
-                value={values.description}
-                maxLength={1000}
-                onChange={(e) => setValue('description', sanitizeFreeText(e.target.value))}
-                onBlur={() => {
-                  setValue('description', values.description.trim());
-                  touch('description');
-                }}
-              />
-            </FormField>
+          <FormField label="Описание" error={errors.description}>
+            <input
+              placeholder="Осциллографы, мультиметры, датчики"
+              value={values.description}
+              maxLength={1000}
+              onChange={(e) => setValue('description', sanitizeFreeText(e.target.value))}
+              onBlur={() => {
+                setValue('description', values.description.trim());
+                touch('description');
+              }}
+            />
+          </FormField>
+          <div className="modal-form-actions">
+            <button type="button" onClick={requestClose}>
+              Отмена
+            </button>
             <button
               type="submit"
-              className="directory-add"
+              className="primary"
               disabled={submitting || hasVisibleErrors}
-              aria-label={editingId ? 'Сохранить категорию' : 'Добавить категорию'}
-              title={editingId ? 'Сохранить' : 'Добавить'}
+              onMouseDown={(e) => e.preventDefault()}
             >
-              {editingId ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
+              {editingId ? 'Сохранить' : 'Добавить'}
             </button>
-            {editingId && (
-              <button
-                type="button"
-                className="directory-cancel"
-                onClick={cancelEdit}
-                aria-label="Отменить редактирование"
-                title="Отмена"
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            )}
           </div>
         </form>
-      )}
-
+      }
+    >
       {controls.filteredTotal === 0 ? (
         <EmptyState
           compact
@@ -218,10 +220,7 @@ export const CategoriesCard: React.FC<Props> = ({
       ) : (
         <ul className="directory-list">
           {controls.items.map((item) => (
-            <li
-              key={item.id}
-              className={`directory-item${editingId === item.id ? ' is-editing' : ''}`}
-            >
+            <li key={item.id} className="directory-item">
               <div className="directory-item-text">
                 <span className="directory-item-title">{item.name}</span>
                 <span className="directory-item-meta">
@@ -255,21 +254,6 @@ export const CategoriesCard: React.FC<Props> = ({
           ))}
         </ul>
       )}
-
-      {controls.pageCount > 1 && (
-        <Pagination
-          compact
-          page={controls.page}
-          pageCount={controls.pageCount}
-          pageSize={controls.pageSize}
-          total={controls.total}
-          filteredTotal={controls.filteredTotal}
-          from={controls.from}
-          to={controls.to}
-          onPageChange={controls.setPage}
-          onPageSizeChange={controls.setPageSize}
-        />
-      )}
-    </div>
+    </DirectoryCardShell>
   );
 };

@@ -1,7 +1,9 @@
 import React from 'react';
 import {
   ArrowLeftRight,
+  CalendarClock,
   ClipboardCheck,
+  ClipboardList,
   FilePlus,
   Package,
   Plus,
@@ -15,7 +17,10 @@ import { Loading } from '../ui/Loading';
 import { ErrorView } from '../layout/ErrorView';
 import { AttentionList } from './AttentionList';
 import type { AttentionItem } from './AttentionList';
+import { KpiGrid } from './KpiGrid';
+import type { KpiItem } from './KpiGrid';
 import { RecentRequests } from './RecentRequests';
+import { UpcomingMaintenance } from './UpcomingMaintenance';
 import { QuickActions } from './QuickActions';
 import type { QuickAction } from './QuickActions';
 import { isAdminRole, isManagerRole, roleLabel } from '../../utils/roles';
@@ -23,6 +28,22 @@ import { isAdminRole, isManagerRole, roleLabel } from '../../utils/roles';
 const ACTIVE_REQUEST_STATUSES = ['На согласовании', 'Одобрено', 'В работе'];
 const ACTIVE_MAINTENANCE_STATUSES = ['Запланировано', 'Ожидает запчастей', 'В процессе'];
 const ACTIVE_ORDER_STATUSES = ['Черновик', 'Согласован', 'В доставке'];
+
+function isWithinCurrentWeek(dateStr: string | undefined | null): boolean {
+  if (!dateStr) return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr.trim());
+  if (!match) return false;
+  const target = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  // Текущая неделя: от понедельника этой недели до конца воскресенья
+  const dayOfWeek = (today.getDay() + 6) % 7;
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - dayOfWeek);
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 6);
+  return target >= weekStart && target <= weekEnd;
+}
 
 export const HomeTab: React.FC<{ user: User }> = ({ user }) => {
   const { requests, equipment, maintenance, transfers, orders, loading, error, reload } = useDashboard();
@@ -37,7 +58,14 @@ export const HomeTab: React.FC<{ user: User }> = ({ user }) => {
       const byDate = (b.createdAt || '').localeCompare(a.createdAt || '');
       return byDate !== 0 ? byDate : b.id - a.id;
     })
-    .slice(0, 5);
+    .slice(0, 4);
+
+  const activeMaintenanceList = maintenance.filter((item) =>
+    ACTIVE_MAINTENANCE_STATUSES.includes(item.status)
+  );
+  const upcomingMaintenance = [...activeMaintenanceList]
+    .sort((a, b) => (a.startDate || '').localeCompare(b.startDate || '') || a.id - b.id)
+    .slice(0, 3);
 
   const displayName = user.fullName || user.login;
   const roleName = roleLabel(user.role);
@@ -48,18 +76,72 @@ export const HomeTab: React.FC<{ user: User }> = ({ user }) => {
 
   const pendingRequests = requests.filter((r) => r.status === 'На согласовании').length;
   const requestsInWork = requests.filter((r) => ['Одобрено', 'В работе'].includes(r.status)).length;
-  const activeMaintenance = countBy(
-    ACTIVE_MAINTENANCE_STATUSES,
-    maintenance.map((item) => item.status)
+  const activeMaintenance = activeMaintenanceList.length;
+  const maintenanceThisWeek = activeMaintenanceList.filter((item) =>
+    isWithinCurrentWeek(item.startDate)
+  ).length;
+  const hasUrgentMaintenance = activeMaintenanceList.some(
+    (item) =>
+      item.maintenanceType === 'Аварийный ремонт' || item.status === 'Ожидает запчастей'
   );
   const transfersInTransit = transfers.filter((item) => item.status === 'В пути').length;
   const activeOrders = countBy(ACTIVE_ORDER_STATUSES, orders.map((item) => item.status));
+  const equipmentWorking = equipment.filter((item) => item.status === 'Работает').length;
   const equipmentInRepair = equipment.filter((item) => item.status === 'В ремонте').length;
   const myActiveRequests = myRequests.filter((r) => ACTIVE_REQUEST_STATUSES.includes(r.status)).length;
+
+  const kpis: KpiItem[] = [
+    {
+      key: 'equipment-total',
+      label: 'Единиц техники',
+      value: equipment.length,
+      meta: `В работе: ${equipmentWorking}`,
+      link: '/equipment',
+      tone: 'primary',
+      icon: Package,
+    },
+    {
+      key: 'equipment-repair',
+      label: 'В ремонте',
+      value: equipmentInRepair,
+      meta: equipmentInRepair > 0 ? 'Требует контроля' : 'Неисправностей нет',
+      link: '/equipment',
+      tone: equipmentInRepair > 0 ? 'danger' : 'success',
+      icon: Wrench,
+    },
+    {
+      key: 'requests-active',
+      label: 'Заявок в работе',
+      value: canManage ? pendingRequests + requestsInWork : myActiveRequests,
+      meta: canManage ? `На согласовании: ${pendingRequests}` : 'Ваши активные заявки',
+      link: '/requests',
+      tone: (canManage ? pendingRequests : myActiveRequests) > 0 ? 'warning' : 'neutral',
+      icon: ClipboardList,
+    },
+    {
+      key: 'maintenance-week',
+      label: 'ТО на неделе',
+      value: maintenanceThisWeek,
+      meta: `Всего активных: ${activeMaintenance}`,
+      link: '/operations/maintenance',
+      tone: maintenanceThisWeek > 0 ? 'info' : 'neutral',
+      icon: CalendarClock,
+    },
+  ];
 
   const attention: AttentionItem[] = [];
 
   if (canManage) {
+    if (equipmentInRepair > 0) {
+      attention.push({
+        key: 'equipment-repair',
+        title: 'Оборудование в ремонте',
+        description: 'Техника выведена из работы — проверьте ход ремонта',
+        count: equipmentInRepair,
+        link: '/equipment',
+        tone: 'danger',
+      });
+    }
     if (pendingRequests > 0) {
       attention.push({
         key: 'pending-requests',
@@ -67,6 +149,26 @@ export const HomeTab: React.FC<{ user: User }> = ({ user }) => {
         description: 'Нужно принять решение по заявкам сотрудников',
         count: pendingRequests,
         link: '/requests',
+        tone: 'warning',
+      });
+    }
+    if (activeMaintenance > 0) {
+      attention.push({
+        key: 'maintenance',
+        title: 'ТО и ремонты',
+        description: 'Запланированные, ожидающие запчастей или выполняемые работы',
+        count: activeMaintenance,
+        link: '/operations/maintenance',
+        tone: hasUrgentMaintenance ? 'danger' : 'warning',
+      });
+    }
+    if (transfersInTransit > 0) {
+      attention.push({
+        key: 'transfers',
+        title: 'Перемещения в пути',
+        description: 'Ожидают приёма или отклонения',
+        count: transfersInTransit,
+        link: '/operations/transfers',
         tone: 'warning',
       });
     }
@@ -80,26 +182,6 @@ export const HomeTab: React.FC<{ user: User }> = ({ user }) => {
         tone: 'info',
       });
     }
-    if (activeMaintenance > 0) {
-      attention.push({
-        key: 'maintenance',
-        title: 'ТО и ремонты',
-        description: 'Запланированные, ожидающие запчастей или выполняемые работы',
-        count: activeMaintenance,
-        link: '/operations/maintenance',
-        tone: 'warning',
-      });
-    }
-    if (transfersInTransit > 0) {
-      attention.push({
-        key: 'transfers',
-        title: 'Перемещения в пути',
-        description: 'Ожидают приёма или отклонения',
-        count: transfersInTransit,
-        link: '/operations/transfers',
-        tone: 'info',
-      });
-    }
     if (activeOrders > 0) {
       attention.push({
         key: 'orders',
@@ -110,17 +192,17 @@ export const HomeTab: React.FC<{ user: User }> = ({ user }) => {
         tone: 'info',
       });
     }
+  } else {
     if (equipmentInRepair > 0) {
       attention.push({
         key: 'equipment-repair',
         title: 'Оборудование в ремонте',
-        description: 'Проверьте ход ремонтных работ',
+        description: 'Часть техники временно недоступна',
         count: equipmentInRepair,
         link: '/equipment',
-        tone: 'warning',
+        tone: 'danger',
       });
     }
-  } else {
     if (myActiveRequests > 0) {
       attention.push({
         key: 'my-requests',
@@ -129,16 +211,6 @@ export const HomeTab: React.FC<{ user: User }> = ({ user }) => {
         count: myActiveRequests,
         link: '/requests',
         tone: 'info',
-      });
-    }
-    if (equipmentInRepair > 0) {
-      attention.push({
-        key: 'equipment-repair',
-        title: 'Оборудование в ремонте',
-        description: 'Часть техники временно недоступна',
-        count: equipmentInRepair,
-        link: '/equipment',
-        tone: 'warning',
       });
     }
   }
@@ -230,19 +302,28 @@ export const HomeTab: React.FC<{ user: User }> = ({ user }) => {
         </p>
       </section>
 
+      <KpiGrid items={kpis} />
+
       <div className="home-grid">
         <section className="card">
           <h3>Требует внимания</h3>
           <AttentionList items={attention} />
         </section>
 
-        <section className="card">
-          <h3>Последние заявки</h3>
-          <RecentRequests
-            items={recentRequests}
-            emptyText={canManage ? 'Заявок пока нет.' : 'У вас пока нет заявок.'}
-          />
-        </section>
+        <div className="home-col">
+          <section className="card">
+            <h3>Последние заявки</h3>
+            <RecentRequests
+              items={recentRequests}
+              emptyText={canManage ? 'Заявок пока нет.' : 'У вас пока нет заявок.'}
+            />
+          </section>
+
+          <section className="card">
+            <h3>Ближайшее ТО</h3>
+            <UpcomingMaintenance items={upcomingMaintenance} />
+          </section>
+        </div>
       </div>
 
       <section className="home-section">

@@ -35,14 +35,17 @@ function renderCard(canManage = true, onCreate = jest.fn().mockResolvedValue(und
 }
 
 describe('LocationsCard', () => {
-  test('кнопка добавления — иконка с доступным именем', () => {
+  test('кнопка добавления открывает модальное окно с лейблами полей', async () => {
     renderCard();
 
-    expect(screen.getByRole('button', { name: 'Добавить локацию' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Добавить локацию' })).toHaveAttribute(
-      'title',
-      'Добавить'
-    );
+    const addBtn = screen.getByRole('button', { name: 'Добавить локацию' });
+    expect(addBtn).toBeInTheDocument();
+
+    await userEvent.click(addBtn);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('Новая локация')).toBeInTheDocument();
+    expect(screen.getByText('Название *')).toBeInTheDocument();
+    expect(screen.getByText('Здание *')).toBeInTheDocument();
   });
 
   test('список отображается без маркеров и с вторичными данными', () => {
@@ -61,6 +64,7 @@ describe('LocationsCard', () => {
     const { onCreate } = renderCard();
 
     await userEvent.click(screen.getByRole('button', { name: 'Добавить локацию' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Добавить' }));
 
     expect(await screen.findByText('Укажите название локации')).toBeInTheDocument();
     expect(screen.getByText('Укажите здание')).toBeInTheDocument();
@@ -71,12 +75,13 @@ describe('LocationsCard', () => {
     const onCreate = jest.fn().mockResolvedValue(undefined);
     renderCard(true, onCreate);
 
-    await userEvent.type(screen.getByPlaceholderText('Название'), '  Новая локация  ');
-    await userEvent.type(screen.getByPlaceholderText('Здание'), '  Корпус В  ');
-    await userEvent.type(screen.getByPlaceholderText('Помещение'), '  5  ');
+    await userEvent.click(screen.getByRole('button', { name: 'Добавить локацию' }));
+    await userEvent.type(screen.getByPlaceholderText('Центральный склад'), '  Новая локация  ');
+    await userEvent.type(screen.getByPlaceholderText('Корпус А'), '  Корпус В  ');
+    await userEvent.type(screen.getByPlaceholderText('101'), '  5  ');
     await userEvent.selectOptions(screen.getByRole('combobox'), '2');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Добавить локацию' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Добавить' }));
 
     await waitFor(() => {
       expect(onCreate).toHaveBeenCalledWith({
@@ -88,18 +93,18 @@ describe('LocationsCard', () => {
     });
   });
 
-  test('редактирование подставляет значения и вызывает onUpdate', async () => {
+  test('редактирование подставляет значения в модалку и вызывает onUpdate', async () => {
     const { onUpdate } = renderCard();
 
     await userEvent.click(screen.getByRole('button', { name: 'Изменить: Центральный склад' }));
 
-    expect(screen.getByPlaceholderText('Название')).toHaveValue('Центральный склад');
-    expect(screen.getByPlaceholderText('Здание')).toHaveValue('Корпус А');
-    expect(screen.getByText('редактирование')).toBeInTheDocument();
+    expect(screen.getByText('Редактировать локацию')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Центральный склад')).toHaveValue('Центральный склад');
+    expect(screen.getByPlaceholderText('Корпус А')).toHaveValue('Корпус А');
 
-    await userEvent.clear(screen.getByPlaceholderText('Название'));
-    await userEvent.type(screen.getByPlaceholderText('Название'), 'Новый склад');
-    await userEvent.click(screen.getByRole('button', { name: 'Сохранить локацию' }));
+    await userEvent.clear(screen.getByPlaceholderText('Центральный склад'));
+    await userEvent.type(screen.getByPlaceholderText('Центральный склад'), 'Новый склад');
+    await userEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
 
     await waitFor(() => {
       expect(onUpdate).toHaveBeenCalledWith(1, {
@@ -118,11 +123,11 @@ describe('LocationsCard', () => {
     expect(onDelete).toHaveBeenCalledWith(1, 'Центральный склад');
   });
 
-  test('без прав форма добавления скрыта', () => {
+  test('без прав кнопка добавления скрыта', () => {
     renderCard(false);
 
     expect(screen.queryByRole('button', { name: 'Добавить локацию' })).not.toBeInTheDocument();
-    expect(screen.queryByPlaceholderText('Название')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Центральный склад')).toBeInTheDocument();
   });
 

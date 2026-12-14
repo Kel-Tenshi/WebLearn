@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { IMaskInput } from 'react-imask';
-import { ArrowUpDown, Check, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { Supplier } from '../../types';
 import { FormField } from '../ui/FormField';
 import { EmptyState } from '../ui/EmptyState';
-import { Pagination } from '../ui/Pagination';
+import { DirectoryCardShell } from './DirectoryCardShell';
 import { useForm } from '../../hooks/useForm';
+import { useModalForm } from '../../hooks/useModalForm';
 import { useTableControls } from '../../hooks/useTableControls';
 import {
   collect,
@@ -68,10 +69,12 @@ export const SuppliersCard: React.FC<Props> = ({
   onDelete,
 }) => {
   const [editingId, setEditingId] = useState<number | null>(null);
+  const modal = useModalForm();
   const {
     values,
     errors,
     submitting,
+    isDirty,
     hasVisibleErrors,
     setValue,
     touch,
@@ -79,6 +82,10 @@ export const SuppliersCard: React.FC<Props> = ({
     reset,
     submit,
   } = useForm<FormState>(EMPTY_FORM, validateSupplier);
+
+  useEffect(() => {
+    modal.setDirty(isDirty);
+  }, [isDirty, modal.setDirty]);
 
   const controls = useTableControls(items, {
     search: (item) => [
@@ -92,6 +99,12 @@ export const SuppliersCard: React.FC<Props> = ({
     initialPageSize: 6,
   });
 
+  const openCreate = () => {
+    setEditingId(null);
+    reset();
+    modal.openModal();
+  };
+
   const startEdit = (item: Supplier) => {
     setEditingId(item.id);
     replace({
@@ -101,11 +114,14 @@ export const SuppliersCard: React.FC<Props> = ({
       phone: item.phone || '',
       email: item.email || '',
     });
+    modal.openModal();
   };
 
-  const cancelEdit = () => {
-    setEditingId(null);
-    reset();
+  const requestClose = async () => {
+    if (await modal.requestClose()) {
+      setEditingId(null);
+      reset();
+    }
   };
 
   const handleSubmit = submit(async (current) => {
@@ -123,6 +139,7 @@ export const SuppliersCard: React.FC<Props> = ({
       } else {
         await onCreate(payload);
       }
+      modal.closeModal();
       setEditingId(null);
       reset();
     } catch {
@@ -131,42 +148,36 @@ export const SuppliersCard: React.FC<Props> = ({
   });
 
   return (
-    <div className="card directory-card">
-      <div className="directory-card-head">
-        <h4>Поставщики</h4>
-        <span className="directory-card-tools">
-          {editingId && <span className="directory-editing">редактирование</span>}
-          <span className="directory-count">
-            {controls.hasActiveFilters ? `${controls.filteredTotal}/${items.length}` : items.length}
-          </span>
-          <button
-            type="button"
-            className="icon-action"
-            onClick={() => controls.toggleSort('name')}
-            aria-label="Сортировать по названию"
-            title={controls.sortDir === 'asc' ? 'По названию: А → Я' : 'По названию: Я → А'}
-          >
-            <ArrowUpDown size={14} aria-hidden="true" />
-          </button>
-        </span>
-      </div>
-
-      {items.length > 0 && (
-        <input
-          type="search"
-          className="directory-search"
-          placeholder="Поиск по поставщикам…"
-          value={controls.search}
-          onChange={(e) => controls.setSearch(e.target.value)}
-          aria-label="Поиск по поставщикам"
-        />
-      )}
-
-      {canManage && (
-        <form onSubmit={handleSubmit} className="directory-form" noValidate>
-          <FormField error={errors.name}>
+    <DirectoryCardShell
+      title="Поставщики"
+      totalCount={items.length}
+      filteredCount={controls.filteredTotal}
+      hasActiveFilters={controls.hasActiveFilters}
+      canManage={canManage}
+      addLabel="Добавить поставщика"
+      onAdd={openCreate}
+      search={controls.search}
+      onSearchChange={controls.setSearch}
+      searchPlaceholder="Поиск по поставщикам…"
+      searchAriaLabel="Поиск по поставщикам"
+      sortKey={controls.sortKey}
+      sortDir={controls.sortDir}
+      onToggleSort={() => controls.toggleSort('name')}
+      page={controls.page}
+      pageCount={controls.pageCount}
+      pageSize={controls.pageSize}
+      from={controls.from}
+      to={controls.to}
+      onPageChange={controls.setPage}
+      onPageSizeChange={controls.setPageSize}
+      modalOpen={modal.open}
+      modalTitle={editingId ? 'Редактировать поставщика' : 'Новый поставщик'}
+      onCloseModal={requestClose}
+      modalContent={
+        <form onSubmit={handleSubmit} className="modal-form directory-modal-form" noValidate>
+          <FormField label="Название организации *" error={errors.name}>
             <input
-              placeholder="Название организации"
+              placeholder="ООО ПромСнаб-Тех"
               value={values.name}
               maxLength={120}
               onChange={(e) => setValue('name', sanitizeFreeText(e.target.value))}
@@ -176,9 +187,9 @@ export const SuppliersCard: React.FC<Props> = ({
               }}
             />
           </FormField>
-          <FormField error={errors.inn}>
+          <FormField label="ИНН" error={errors.inn}>
             <input
-              placeholder="ИНН"
+              placeholder="7701123451"
               value={values.inn}
               maxLength={12}
               inputMode="numeric"
@@ -189,9 +200,9 @@ export const SuppliersCard: React.FC<Props> = ({
               }}
             />
           </FormField>
-          <FormField error={errors.contactPerson}>
+          <FormField label="Контактное лицо" error={errors.contactPerson}>
             <input
-              placeholder="Контактное лицо"
+              placeholder="Васильев Олег"
               value={values.contactPerson}
               maxLength={120}
               onChange={(e) => setValue('contactPerson', sanitizePerson(e.target.value))}
@@ -201,7 +212,7 @@ export const SuppliersCard: React.FC<Props> = ({
               }}
             />
           </FormField>
-          <FormField error={errors.phone}>
+          <FormField label="Телефон" error={errors.phone}>
             <IMaskInput
               mask="+{7} (000) 000-00-00"
               placeholder="+7 (___) ___-__-__"
@@ -212,44 +223,35 @@ export const SuppliersCard: React.FC<Props> = ({
               onBlur={() => touch('phone')}
             />
           </FormField>
-          <div className="directory-form-row">
-            <FormField error={errors.email}>
-              <input
-                type="email"
-                placeholder="Email"
-                value={values.email}
-                maxLength={254}
-                onChange={(e) => setValue('email', sanitizeEmail(e.target.value))}
-                onBlur={() => {
-                  setValue('email', values.email.trim());
-                  touch('email');
-                }}
-              />
-            </FormField>
+          <FormField label="Email" error={errors.email}>
+            <input
+              type="email"
+              placeholder="sales@example.ru"
+              value={values.email}
+              maxLength={254}
+              onChange={(e) => setValue('email', sanitizeEmail(e.target.value))}
+              onBlur={() => {
+                setValue('email', values.email.trim());
+                touch('email');
+              }}
+            />
+          </FormField>
+          <div className="modal-form-actions">
+            <button type="button" onClick={requestClose}>
+              Отмена
+            </button>
             <button
               type="submit"
-              className="directory-add"
+              className="primary"
               disabled={submitting || hasVisibleErrors}
-              aria-label={editingId ? 'Сохранить поставщика' : 'Добавить поставщика'}
-              title={editingId ? 'Сохранить' : 'Добавить'}
+              onMouseDown={(e) => e.preventDefault()}
             >
-              {editingId ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
+              {editingId ? 'Сохранить' : 'Добавить'}
             </button>
-            {editingId && (
-              <button
-                type="button"
-                className="directory-cancel"
-                onClick={cancelEdit}
-                aria-label="Отменить редактирование"
-                title="Отмена"
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            )}
           </div>
         </form>
-      )}
-
+      }
+    >
       {controls.filteredTotal === 0 ? (
         <EmptyState
           compact
@@ -260,10 +262,7 @@ export const SuppliersCard: React.FC<Props> = ({
       ) : (
         <ul className="directory-list">
           {controls.items.map((item) => (
-            <li
-              key={item.id}
-              className={`directory-item${editingId === item.id ? ' is-editing' : ''}`}
-            >
+            <li key={item.id} className="directory-item">
               <div className="directory-item-text">
                 <span className="directory-item-title">{item.name}</span>
                 <span className="directory-item-meta">
@@ -303,21 +302,6 @@ export const SuppliersCard: React.FC<Props> = ({
           ))}
         </ul>
       )}
-
-      {controls.pageCount > 1 && (
-        <Pagination
-          compact
-          page={controls.page}
-          pageCount={controls.pageCount}
-          pageSize={controls.pageSize}
-          total={controls.total}
-          filteredTotal={controls.filteredTotal}
-          from={controls.from}
-          to={controls.to}
-          onPageChange={controls.setPage}
-          onPageSizeChange={controls.setPageSize}
-        />
-      )}
-    </div>
+    </DirectoryCardShell>
   );
 };

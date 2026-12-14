@@ -106,13 +106,15 @@ export const ProfileTab: React.FC<Props> = ({ user, onUserUpdated }) => {
         <section className="card">
           <h3>Личные данные</h3>
 
-          <div className="profile-meta">
-            <span>Логин</span>
-            <b>{user.login}</b>
-          </div>
-          <div className="profile-meta">
-            <span>Роль</span>
-            <b>{roleLabel(user.role)}</b>
+          <div className="profile-readonly">
+            <div className="profile-meta">
+              <span>Логин</span>
+              <b>{user.login}</b>
+            </div>
+            <div className="profile-meta">
+              <span>Роль</span>
+              <b>{roleLabel(user.role)}</b>
+            </div>
           </div>
 
           <form onSubmit={handleProfile} className="profile-form" noValidate>

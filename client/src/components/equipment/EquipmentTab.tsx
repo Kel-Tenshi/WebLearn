@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Equipment, User } from '../../types';
+import { Equipment, EquipmentStatus, User } from '../../types';
 import { useEquipment } from '../../hooks/useEquipment';
 import { useTableControls } from '../../hooks/useTableControls';
 import { useAlert } from '../../context/AlertContext';
@@ -110,6 +110,34 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
     }
   };
 
+  const handleStatusChange = async (item: Equipment, nextStatus: EquipmentStatus) => {
+    if (nextStatus === 'Списано') {
+      const confirmed = await confirm({
+        title: 'Списать оборудование?',
+        message: `«${item.name}» (${item.invNumber}) будет переведено в статус «Списано». Дальнейшая смена статуса будет недоступна.`,
+        confirmLabel: 'Списать',
+        tone: 'danger',
+      });
+      if (!confirmed) return;
+    }
+
+    try {
+      await update(item.id, {
+        invNumber: item.invNumber,
+        serialNumber: item.serialNumber ?? null,
+        name: item.name,
+        categoryId: item.categoryId ?? null,
+        locationId: item.locationId ?? null,
+        status: nextStatus,
+        purchaseCost: item.purchaseCost ?? 0,
+      });
+      showAlert(`Статус обновлён: ${nextStatus}`, 'success');
+      await reload();
+    } catch (error) {
+      showApiError(error);
+    }
+  };
+
   const handleDelete = async (id: number) => {
     const target = list.find((item) => item.id === id);
     const confirmed = await confirm({
@@ -204,6 +232,7 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
       <EquipmentTable
         items={controls.items}
         canManage={canManage}
+        onStatusChange={handleStatusChange}
         onEdit={openEdit}
         onDelete={handleDelete}
         sortKey={controls.sortKey}

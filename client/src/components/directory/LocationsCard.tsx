@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { ArrowUpDown, Check, Pencil, Plus, Trash2, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { Department, LocationItem } from '../../types';
 import { FormField } from '../ui/FormField';
 import { EmptyState } from '../ui/EmptyState';
-import { Pagination } from '../ui/Pagination';
+import { DirectoryCardShell } from './DirectoryCardShell';
 import { useForm } from '../../hooks/useForm';
+import { useModalForm } from '../../hooks/useModalForm';
 import { useTableControls } from '../../hooks/useTableControls';
 import {
   collect,
@@ -67,10 +68,12 @@ export const LocationsCard: React.FC<Props> = ({
   onDelete,
 }) => {
   const [editingId, setEditingId] = useState<number | null>(null);
+  const modal = useModalForm();
   const {
     values,
     errors,
     submitting,
+    isDirty,
     hasVisibleErrors,
     setValue,
     touch,
@@ -79,11 +82,21 @@ export const LocationsCard: React.FC<Props> = ({
     submit,
   } = useForm<FormState>(EMPTY_FORM, validateLocation);
 
+  useEffect(() => {
+    modal.setDirty(isDirty);
+  }, [isDirty, modal.setDirty]);
+
   const controls = useTableControls(items, {
     search: (item) => [item.name, item.building, item.room, item.departmentName],
     sorters: { name: (item) => item.name },
     initialPageSize: 6,
   });
+
+  const openCreate = () => {
+    setEditingId(null);
+    reset();
+    modal.openModal();
+  };
 
   const startEdit = (item: LocationItem) => {
     setEditingId(item.id);
@@ -93,11 +106,14 @@ export const LocationsCard: React.FC<Props> = ({
       room: item.room || '',
       departmentId: item.departmentId || 0,
     });
+    modal.openModal();
   };
 
-  const cancelEdit = () => {
-    setEditingId(null);
-    reset();
+  const requestClose = async () => {
+    if (await modal.requestClose()) {
+      setEditingId(null);
+      reset();
+    }
   };
 
   const handleSubmit = submit(async (current) => {
@@ -114,6 +130,7 @@ export const LocationsCard: React.FC<Props> = ({
       } else {
         await onCreate(payload);
       }
+      modal.closeModal();
       setEditingId(null);
       reset();
     } catch {
@@ -122,42 +139,36 @@ export const LocationsCard: React.FC<Props> = ({
   });
 
   return (
-    <div className="card directory-card">
-      <div className="directory-card-head">
-        <h4>Локации</h4>
-        <span className="directory-card-tools">
-          {editingId && <span className="directory-editing">редактирование</span>}
-          <span className="directory-count">
-            {controls.hasActiveFilters ? `${controls.filteredTotal}/${items.length}` : items.length}
-          </span>
-          <button
-            type="button"
-            className="icon-action"
-            onClick={() => controls.toggleSort('name')}
-            aria-label="Сортировать по названию"
-            title={controls.sortDir === 'asc' ? 'По названию: А → Я' : 'По названию: Я → А'}
-          >
-            <ArrowUpDown size={14} aria-hidden="true" />
-          </button>
-        </span>
-      </div>
-
-      {items.length > 0 && (
-        <input
-          type="search"
-          className="directory-search"
-          placeholder="Поиск по локациям…"
-          value={controls.search}
-          onChange={(e) => controls.setSearch(e.target.value)}
-          aria-label="Поиск по локациям"
-        />
-      )}
-
-      {canManage && (
-        <form onSubmit={handleSubmit} className="directory-form" noValidate>
-          <FormField error={errors.name}>
+    <DirectoryCardShell
+      title="Локации"
+      totalCount={items.length}
+      filteredCount={controls.filteredTotal}
+      hasActiveFilters={controls.hasActiveFilters}
+      canManage={canManage}
+      addLabel="Добавить локацию"
+      onAdd={openCreate}
+      search={controls.search}
+      onSearchChange={controls.setSearch}
+      searchPlaceholder="Поиск по локациям…"
+      searchAriaLabel="Поиск по локациям"
+      sortKey={controls.sortKey}
+      sortDir={controls.sortDir}
+      onToggleSort={() => controls.toggleSort('name')}
+      page={controls.page}
+      pageCount={controls.pageCount}
+      pageSize={controls.pageSize}
+      from={controls.from}
+      to={controls.to}
+      onPageChange={controls.setPage}
+      onPageSizeChange={controls.setPageSize}
+      modalOpen={modal.open}
+      modalTitle={editingId ? 'Редактировать локацию' : 'Новая локация'}
+      onCloseModal={requestClose}
+      modalContent={
+        <form onSubmit={handleSubmit} className="modal-form directory-modal-form" noValidate>
+          <FormField label="Название *" error={errors.name}>
             <input
-              placeholder="Название"
+              placeholder="Центральный склад"
               value={values.name}
               maxLength={120}
               onChange={(e) => setValue('name', sanitizeFreeText(e.target.value))}
@@ -167,9 +178,9 @@ export const LocationsCard: React.FC<Props> = ({
               }}
             />
           </FormField>
-          <FormField error={errors.building}>
+          <FormField label="Здание *" error={errors.building}>
             <input
-              placeholder="Здание"
+              placeholder="Корпус А"
               value={values.building}
               maxLength={40}
               onChange={(e) => setValue('building', sanitizeFreeText(e.target.value))}
@@ -179,9 +190,9 @@ export const LocationsCard: React.FC<Props> = ({
               }}
             />
           </FormField>
-          <FormField error={errors.room}>
+          <FormField label="Помещение" error={errors.room}>
             <input
-              placeholder="Помещение"
+              placeholder="101"
               value={values.room}
               maxLength={10}
               onChange={(e) => setValue('room', sanitizeRoom(e.target.value))}
@@ -191,44 +202,35 @@ export const LocationsCard: React.FC<Props> = ({
               }}
             />
           </FormField>
-          <div className="directory-form-row">
-            <FormField>
-              <select
-                value={values.departmentId}
-                onChange={(e) => setValue('departmentId', Number(e.target.value))}
-              >
-                <option value={0}>Без подразделения</option>
-                {departments.map((department) => (
-                  <option key={department.id} value={department.id}>
-                    {department.code} — {department.name}
-                  </option>
-                ))}
-              </select>
-            </FormField>
+          <FormField label="Подразделение">
+            <select
+              value={values.departmentId}
+              onChange={(e) => setValue('departmentId', Number(e.target.value))}
+            >
+              <option value={0}>Без подразделения</option>
+              {departments.map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.code} — {department.name}
+                </option>
+              ))}
+            </select>
+          </FormField>
+          <div className="modal-form-actions">
+            <button type="button" onClick={requestClose}>
+              Отмена
+            </button>
             <button
               type="submit"
-              className="directory-add"
+              className="primary"
               disabled={submitting || hasVisibleErrors}
-              aria-label={editingId ? 'Сохранить локацию' : 'Добавить локацию'}
-              title={editingId ? 'Сохранить' : 'Добавить'}
+              onMouseDown={(e) => e.preventDefault()}
             >
-              {editingId ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
+              {editingId ? 'Сохранить' : 'Добавить'}
             </button>
-            {editingId && (
-              <button
-                type="button"
-                className="directory-cancel"
-                onClick={cancelEdit}
-                aria-label="Отменить редактирование"
-                title="Отмена"
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            )}
           </div>
         </form>
-      )}
-
+      }
+    >
       {controls.filteredTotal === 0 ? (
         <EmptyState
           compact
@@ -239,10 +241,7 @@ export const LocationsCard: React.FC<Props> = ({
       ) : (
         <ul className="directory-list">
           {controls.items.map((item) => (
-            <li
-              key={item.id}
-              className={`directory-item${editingId === item.id ? ' is-editing' : ''}`}
-            >
+            <li key={item.id} className="directory-item">
               <div className="directory-item-text">
                 <span className="directory-item-title">{item.name}</span>
                 <span className="directory-item-meta">
@@ -275,21 +274,6 @@ export const LocationsCard: React.FC<Props> = ({
           ))}
         </ul>
       )}
-
-      {controls.pageCount > 1 && (
-        <Pagination
-          compact
-          page={controls.page}
-          pageCount={controls.pageCount}
-          pageSize={controls.pageSize}
-          total={controls.total}
-          filteredTotal={controls.filteredTotal}
-          from={controls.from}
-          to={controls.to}
-          onPageChange={controls.setPage}
-          onPageSizeChange={controls.setPageSize}
-        />
-      )}
-    </div>
+    </DirectoryCardShell>
   );
 };

@@ -1,14 +1,17 @@
 import React from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
-import { Equipment } from '../../types';
+import { Equipment, EquipmentStatus } from '../../types';
 import { StatusBadge } from '../ui/StatusBadge';
+import { StatusActions } from '../ui/StatusActions';
 import { SortHeader } from '../ui/SortHeader';
 import { EmptyState } from '../ui/EmptyState';
+import { getStatusActions } from '../../config/statusMachine';
 import type { SortDir } from '../../hooks/useTableControls';
 
 interface Props {
   items: Equipment[];
   canManage: boolean;
+  onStatusChange: (item: Equipment, status: EquipmentStatus) => void;
   onEdit: (item: Equipment) => void;
   onDelete: (id: number) => void;
   sortKey?: string | null;
@@ -21,6 +24,7 @@ interface Props {
 export const EquipmentTable: React.FC<Props> = ({
   items,
   canManage,
+  onStatusChange,
   onEdit,
   onDelete,
   sortKey,
@@ -72,6 +76,11 @@ export const EquipmentTable: React.FC<Props> = ({
                 {canManage && (
                   <td data-label="Действия">
                     <div className="table-actions">
+                      <StatusActions
+                        actions={getStatusActions('equipment', item.status)}
+                        onChange={(status) => onStatusChange(item, status as EquipmentStatus)}
+                        hideEmpty
+                      />
                       <button
                         type="button"
                         className="icon-action"

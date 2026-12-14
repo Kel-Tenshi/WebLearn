@@ -78,6 +78,11 @@
   color: var(--ink-muted);
 }
 
+.status-badge.tone-primary {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
 .status-actions {
   display: flex;
   flex-wrap: nowrap;
@@ -123,6 +128,67 @@
 .status-action:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.status-action-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  color: var(--ink-muted);
+}
+
+.status-action-more:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.status-menu {
+  position: fixed;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 156px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+}
+
+.status-menu-item {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  justify-content: flex-start;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.status-menu-item:hover {
+  background: var(--surface-2);
+}
+
+.status-menu-item.tone-primary {
+  color: var(--primary);
+}
+
+.status-menu-item.tone-primary:hover {
+  background: var(--primary-soft);
+}
+
+.status-menu-item.tone-danger {
+  color: var(--danger);
+}
+
+.status-menu-item.tone-danger:hover {
+  background: var(--danger-soft);
 }
 
 button:disabled {

@@ -21,9 +21,12 @@ export const Navbar: React.FC<Props> = ({ user, onLogout }) => {
     navigate(path);
   };
 
-  // Esc закрывает открытое меню; при переходе на десктопную ширину оно тоже не нужно
+  // Esc закрывает открытое меню; при переходе на десктопную ширину оно тоже не нужно.
+  // Пока открыт мобильный drawer, блокируем прокрутку фона.
   useEffect(() => {
     if (!menuOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false);
     };
@@ -33,6 +36,7 @@ export const Navbar: React.FC<Props> = ({ user, onLogout }) => {
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
     return () => {
+      document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);
     };
@@ -81,40 +85,60 @@ export const Navbar: React.FC<Props> = ({ user, onLogout }) => {
       >
         {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
       </button>
-      <nav className="tabs" id="topbar-nav">
-        {tabs.map((tab) => (
+      {menuOpen && (
+        <div
+          className="nav-drawer-backdrop"
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+      <div className="topbar-drawer">
+        <div className="drawer-head">
+          <span className="drawer-title">Меню</span>
           <button
-            key={tab.path}
-            className={tab.active ? 'active' : ''}
-            onClick={() => go(tab.path)}
+            type="button"
+            className="drawer-close"
+            aria-label="Скрыть меню"
+            onClick={() => setMenuOpen(false)}
           >
-            {tab.label}
+            <X size={18} aria-hidden="true" />
           </button>
-        ))}
-      </nav>
-      <div className="profile">
-        <ThemeSwitcher />
-        <button
-          type="button"
-          className="profile-user"
-          onClick={() => go('/profile')}
-          title="Открыть профиль"
-          aria-label="Открыть профиль"
-        >
-          <UserRound size={14} aria-hidden="true" />
-          <span>
-            {displayName}
-            {showRole && (
-              <>
-                {' '}(<strong>{role.toLowerCase()}</strong>)
-              </>
-            )}
-          </span>
-        </button>
-        <button onClick={onLogout}>
-          <LogOut size={14} aria-hidden="true" />
-          Выйти
-        </button>
+        </div>
+        <nav className="tabs" id="topbar-nav">
+          {tabs.map((tab) => (
+            <button
+              key={tab.path}
+              className={tab.active ? 'active' : ''}
+              onClick={() => go(tab.path)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+        <div className="profile">
+          <ThemeSwitcher />
+          <button
+            type="button"
+            className="profile-user"
+            onClick={() => go('/profile')}
+            title="Открыть профиль"
+            aria-label="Открыть профиль"
+          >
+            <UserRound size={14} aria-hidden="true" />
+            <span>
+              {displayName}
+              {showRole && (
+                <>
+                  {' '}(<strong>{role.toLowerCase()}</strong>)
+                </>
+              )}
+            </span>
+          </button>
+          <button onClick={onLogout}>
+            <LogOut size={14} aria-hidden="true" />
+            Выйти
+          </button>
+        </div>
       </div>
     </header>
   );

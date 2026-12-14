@@ -20,7 +20,7 @@ export const UsersTab: React.FC<{ currentUser: User }> = ({ currentUser }) => {
   const { users, loading, error, reload, updateRole, deleteUser, resetDb } = useUsers();
 
   const controls = useTableControls(users, {
-    search: (item) => [item.login, item.fullName, roleLabel(item.role)],
+    search: (item) => [item.login, item.fullName, item.departmentName, roleLabel(item.role)],
     filters: [
       {
         key: 'role',
@@ -33,7 +33,9 @@ export const UsersTab: React.FC<{ currentUser: User }> = ({ currentUser }) => {
       id: (item) => item.id,
       login: (item) => item.login,
       fullName: (item) => item.fullName || '',
+      departmentName: (item) => item.departmentName || '',
       role: (item) => USER_ROLE_RANK[item.role] ?? 0,
+      createdAt: (item) => item.createdAt || '',
     },
   });
 
@@ -114,7 +116,7 @@ export const UsersTab: React.FC<{ currentUser: User }> = ({ currentUser }) => {
       <ListToolbar
         search={controls.search}
         onSearchChange={controls.setSearch}
-        placeholder="Найти пользователя по логину или ФИО…"
+        placeholder="Найти пользователя по логину, ФИО, подразделению…"
         hasActiveFilters={controls.hasActiveFilters}
         onReset={controls.resetFilters}
         filters={[

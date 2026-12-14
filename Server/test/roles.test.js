@@ -69,6 +69,9 @@ test('раздел пользователей доступен только admi
 
   const rootList = await root.client.get('/user');
   assert.equal(rootList.status, 200);
+  const rootRow = rootList.data.find((user) => user.login === 'root');
+  assert.ok(rootRow.departmentName);
+  assert.ok(rootRow.createdAt);
 });
 
 test('аккаунт root защищён от изменения и удаления', async () => {
