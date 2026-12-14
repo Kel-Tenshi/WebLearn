@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, UserRound, X } from 'lucide-react';
 import { User } from '../../types';
 import { ThemeSwitcher } from '../ui/ThemeSwitcher';
+import { BrandMark } from '../ui/BrandMark';
+import { APP_NAME } from '../../config/appInfo';
 import { isAdminRole, roleLabel } from '../../utils/roles';
 
 interface Props {
@@ -72,7 +74,8 @@ export const Navbar: React.FC<Props> = ({ user, onLogout }) => {
   return (
     <header className={`topbar${menuOpen ? ' menu-open' : ''}`}>
       <button className="brand" onClick={() => go('/')} title="На главную">
-        АСУ Оборудование
+        <BrandMark size={19} className="brand-mark" />
+        <span>{APP_NAME}</span>
       </button>
       <button
         type="button"

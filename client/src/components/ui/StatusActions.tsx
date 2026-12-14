@@ -1,7 +1,48 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MoreHorizontal } from 'lucide-react';
+import {
+  AlertTriangle,
+  Archive,
+  ArrowRight,
+  Ban,
+  Check,
+  Clock,
+  MoreHorizontal,
+  Pause,
+  Play,
+  Wrench,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import type { StatusAction } from '../../config/statusMachine';
+
+const ACTION_ICONS: Record<string, LucideIcon> = {
+  'В процессе': Play,
+  'Работает': Play,
+  'Завершено': Check,
+  'Завершена': Check,
+  'Выполнено': Check,
+  'Одобрено': Check,
+  'Принято': Check,
+  'Получен': Check,
+  'Ожидает запчастей': Clock,
+  'В работе': ArrowRight,
+  'В доставке': ArrowRight,
+  'Согласован': ArrowRight,
+  'Простой': Pause,
+  'В ремонте': Wrench,
+  'На консервации': Archive,
+  'Выявлены расхождения': AlertTriangle,
+  'Списано': Ban,
+  'Отменено': X,
+  'Отменён': X,
+  'Отклонено': X,
+};
+
+function renderActionIcon(to: string) {
+  const Icon = ACTION_ICONS[to];
+  return Icon ? <Icon size={13} aria-hidden="true" /> : null;
+}
 
 interface Props {
   actions: StatusAction[];
@@ -73,7 +114,7 @@ export const StatusActions: React.FC<Props> = ({
   }, [open]);
 
   if (actions.length === 0) {
-    return hideEmpty ? null : <span className="muted">—</span>;
+    return hideEmpty ? null : <span className="status-actions-empty muted">—</span>;
   }
 
   // Когда 3+ переходов (например, заявки «На согласовании» или оборудование):
@@ -88,7 +129,8 @@ export const StatusActions: React.FC<Props> = ({
           onClick={() => onChange(primary.to)}
           disabled={disabled}
         >
-          {primary.label}
+          {renderActionIcon(primary.to)}
+          <span>{primary.label}</span>
         </button>
         <button
           ref={triggerRef}
@@ -125,7 +167,8 @@ export const StatusActions: React.FC<Props> = ({
                     onChange(action.to);
                   }}
                 >
-                  {action.label}
+                  {renderActionIcon(action.to)}
+                  <span>{action.label}</span>
                 </button>
               ))}
             </div>,
@@ -145,7 +188,8 @@ export const StatusActions: React.FC<Props> = ({
           onClick={() => onChange(action.to)}
           disabled={disabled}
         >
-          {action.label}
+          {renderActionIcon(action.to)}
+          <span>{action.label}</span>
         </button>
       ))}
     </div>

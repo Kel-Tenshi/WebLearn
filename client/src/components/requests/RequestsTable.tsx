@@ -60,7 +60,7 @@ export const RequestsTable: React.FC<Props> = ({
             <SortHeader label="Заявитель" sortKey="applicant" activeKey={sortKey} dir={sortDir} onSort={onSort} />
             <SortHeader label="Приоритет" sortKey="priority" activeKey={sortKey} dir={sortDir} onSort={onSort} />
             <SortHeader label="Статус" sortKey="status" activeKey={sortKey} dir={sortDir} onSort={onSort} />
-            <th>Действия</th>
+            <th className="cell-actions">Действия</th>
           </tr>
         </thead>
         <tbody>
@@ -89,7 +89,7 @@ export const RequestsTable: React.FC<Props> = ({
                 <td data-label="Заявитель">{displayPerson(request.applicantName, request.applicant)}</td>
                 <td data-label="Приоритет"><span className="badge">{request.priority}</span></td>
                 <td data-label="Статус"><StatusBadge status={request.status} /></td>
-                <td data-label="Действия">
+                <td className="cell-actions" data-label="Действия">
                   <StatusActions
                     actions={getActions(request)}
                     onChange={(status) => onStatusChange(request.id, status as RequestStatus)}

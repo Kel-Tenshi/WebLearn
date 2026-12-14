@@ -45,7 +45,7 @@ export const EquipmentTable: React.FC<Props> = ({
             <SortHeader label="Локация" sortKey="locationName" activeKey={sortKey} dir={sortDir} onSort={onSort} />
             <SortHeader label="Стоимость" sortKey="purchaseCost" activeKey={sortKey} dir={sortDir} onSort={onSort} className="cell-num" />
             <SortHeader label="Статус" sortKey="status" activeKey={sortKey} dir={sortDir} onSort={onSort} />
-            {canManage && <th>Действия</th>}
+            {canManage && <th className="cell-actions">Действия</th>}
           </tr>
         </thead>
         <tbody>
@@ -74,7 +74,7 @@ export const EquipmentTable: React.FC<Props> = ({
                 <td className="cell-nowrap cell-num" data-label="Стоимость">{item.purchaseCost ? `${item.purchaseCost.toLocaleString()} ₽` : '—'}</td>
                 <td data-label="Статус"><StatusBadge status={item.status} /></td>
                 {canManage && (
-                  <td data-label="Действия">
+                  <td className="cell-actions" data-label="Действия">
                     <div className="table-actions">
                       <StatusActions
                         actions={getStatusActions('equipment', item.status)}

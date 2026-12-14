@@ -107,4 +107,26 @@ describe('http request', () => {
       message: 'Сервер не отвечает. Превышено время ожидания',
     });
   });
+
+  test('запасные сообщения для всех HTTP-статусов без тела message', async () => {
+    const codes = [400, 401, 403, 404, 409, 413, 422, 429, 500, 502, 503, 504, 418];
+    for (const status of codes) {
+      global.fetch = jest.fn().mockResolvedValue(jsonResponse(status, {}));
+      await expect(request('/auth/login')).rejects.toMatchObject({ status });
+    }
+  });
+
+  test('при падении сети во время refresh срабатывает auth:expired', async () => {
+    const expired = jest.fn();
+    window.addEventListener('auth:expired', expired);
+
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(401, {}))
+      .mockRejectedValueOnce(new Error('refresh network fail')) as unknown as typeof fetch;
+
+    await expect(request('/api/orders')).rejects.toBeInstanceOf(ApiError);
+    expect(expired).toHaveBeenCalledTimes(1);
+    window.removeEventListener('auth:expired', expired);
+  });
 });

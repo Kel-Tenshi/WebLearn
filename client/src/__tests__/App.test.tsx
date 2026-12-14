@@ -1,8 +1,9 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
-import { ApiError, userApi } from '../api';
+import { ApiError, authApi, userApi } from '../api';
 
 jest.mock('../api', () => {
   const actual = jest.requireActual('../api');
@@ -12,6 +13,10 @@ jest.mock('../api', () => {
     userApi: {
       ...actual.userApi,
       getMe: jest.fn(),
+    },
+    authApi: {
+      ...actual.authApi,
+      logout: jest.fn(),
     },
   };
 });
@@ -60,5 +65,50 @@ describe('App', () => {
       await screen.findByRole('heading', { name: 'Смена пароля' })
     ).toBeInTheDocument();
     expect(screen.queryByText('Авторизация')).not.toBeInTheDocument();
+  });
+
+  test('сотрудник получает 403 в /users, выход и auth:expired сбрасывают сессию', async () => {
+    (userApi.getMe as jest.Mock).mockResolvedValue({
+      id: 4,
+      login: 'user',
+      role: 'employee',
+      fullName: 'Петров',
+    });
+    (authApi.logout as jest.Mock).mockResolvedValue({ ok: true });
+
+    render(
+      <MemoryRouter initialEntries={['/users']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('403')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /Выйти/ }));
+    await waitFor(() => expect(authApi.logout).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText('Авторизация')).toBeInTheDocument();
+  });
+
+  test('событие auth:expired возвращает на экран входа', async () => {
+    (userApi.getMe as jest.Mock).mockResolvedValue({
+      id: 1,
+      login: 'admin',
+      role: 'admin',
+      fullName: 'Администратор',
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/profile']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Профиль' })).toBeInTheDocument();
+
+    act(() => {
+      window.dispatchEvent(new Event('auth:expired'));
+    });
+
+    expect(await screen.findByText('Авторизация')).toBeInTheDocument();
   });
 });

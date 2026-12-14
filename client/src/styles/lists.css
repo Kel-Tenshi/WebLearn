@@ -405,6 +405,20 @@
   justify-content: flex-end;
 }
 
+@media (min-width: 481px) {
+  .data-table th.cell-actions,
+  .data-table td.cell-actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .data-table td.cell-actions .status-actions,
+  .data-table td.cell-actions .table-actions {
+    justify-content: flex-end;
+  }
+}
+
 /* Телефон: таблицы превращаются в карточки «подпись → значение» */
 @media (max-width: 480px) {
   /* Внутри карточки горизонтальный скролл не нужен */

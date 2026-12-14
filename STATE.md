@@ -6,7 +6,32 @@
 
 ## Статус на 2026-12-14 (актуально)
 
-- **Этапы P1 (`961a426`), P2 (`41367c8`) и P3 (пп. 17–22) выполнены, проверены и отправлены в `origin/main`.** Подробности — ниже и в `plan.md`.
+- **Этап брендинга «Контур» и расширения тестов выполнен (2026-12-14).**
+  - Брендинг (`appInfo.ts`, `BrandMark.tsx`, `Navbar.tsx`, `index.html`,
+    `manifest.json`, `favicon.svg`, `favicon.ico`, `logo192.png`, `logo512.png`,
+    `README.md`): система переименована в **«Контур»**, слоган —
+    *«От склада к станку — всё на виду»*, подпись —
+    *«Учёт и обслуживание оборудования лабораторий и цехов»*. Добавлен
+    минималистичный векторный знак и комплект иконок в палитре проекта.
+  - Авторизация и регистрация (`AuthBrand.tsx`, `LoginView.tsx`,
+    `RegisterView.tsx`, `auth.css`): убрано отображение `версия 0.1.0`
+    (`APP_VERSION`), вынесен общий `AuthBrand` со списком преимуществ системы,
+    обновлены отступы, подзаголовки форм и фоновая подсветка; на ≤900 px блок
+    преимуществ скрывается.
+  - Тесты и покрытие:
+    - клиент (`CI=true npx react-scripts test --watchAll=false --coverage`):
+      **45 наборов / 172 теста**, все зелёные; покрытие — **88.17% statements**,
+      **79.22% branches**, **80.77% functions**, **89.62% lines**;
+      `npx tsc --noEmit` — чисто;
+    - сервер (`NODE_ENV=test node --experimental-test-coverage --test "test/*.test.js"`):
+      **77/77 тестов**, все зелёные; покрытие — **89.06% lines**,
+      **68.84% branches**, **98.85% functions**.
+  - Локальная БД (`Server/db/db.sqlite`, вне git): наполнена расширенным
+    набором демонстрационных данных (9 подразделений, 14 локаций, 10 категорий,
+    9 поставщиков, 14 пользователей, 41 единица оборудования, 33 заявки,
+    25 записей ТО, 21 перемещение, 19 заказов, 14 инвентаризаций); главная
+    проверена в `browse` (1440×900 и 390×844).
+- **Этапы P1 (`961a426`), P2 (`41367c8`) и P3 (`5f51226`, пп. 17–22) выполнены и отправлены в `origin/main`.** Подробности — ниже и в `plan.md`.
 - Что сделано в P3 (2026-12-14):
   - Тени и тема (`theme.css`, `base.css`): в светлой теме `--bg` изменён на
     `#f4f2fa`, `--surface` — `#ffffff`; в тёмной теме `--shadow-sm/md/lg` и
@@ -587,19 +612,32 @@ maintenance_logs/transfers`; `suppliers ← orders`; `users ← tokens`.
 
 ## Тесты и проверки
 
-- Клиент: `CI=true npx react-scripts test --watchAll=false` (23 / 118), плюс
-  `npx tsc --noEmit`. Тесты — в `client/src/__tests__/` с зеркальной структурой
-  (`api/`, `components/`, `config/`, `hooks/`, `utils/`). Конфиг Jest в
+- Клиент: `CI=true npx react-scripts test --watchAll=false` (45 наборов /
+  172 теста, ~89.62% lines), плюс `npx tsc --noEmit`. Тесты — в
+  `client/src/__tests__/` с зеркальной структурой (`api/`, `components/`,
+  `config/`, `context/`, `hooks/`, `utils/`). Конфиг Jest в
   `client/package.json`: `resetMocks: true` (реализации моков задавать в
   `beforeEach`), маппинг `react-router/dom` и словари zxcvbn.
-- Сервер: `npm test` (72). `test/helpers.js` ставит `DB_FILE=':memory:'` и
-  `ROOT_PASSWORD='root123'` **до** импорта подключения/приложения, поднимает
-  приложение на свободном порту, даёт cookie-jar (`createClient`).
-- Тестовые наборы клиента: auth (Login/Register), directory (DirectoryTab/
-  LocationsCard), home (QuickActions), profile, requests (RequestsTable), users
-  (UsersTable), Navbar, App, useTableControls, usePasswordStrength, statusMachine,
-  validation, people, roles, dates, apiErrors, http, ui (PageHeader, EmptyState,
-  Modal), useForm.
+- Сервер: `npm test` (77 тестов, ~89.06% lines). `test/helpers.js` ставит
+  `DB_FILE=':memory:'` и `ROOT_PASSWORD='root123'` **до** импорта
+  подключения/приложения, поднимает приложение на свободном порту, даёт
+  cookie-jar (`createClient`).
+- Тестовые наборы клиента: auth (`LoginView`, `RegisterView`,
+  `ForcePasswordChange`), directory (`DirectoryTab`, `LocationsCard`,
+  `DirectoryCardShell`, `CategoriesCard`, `SuppliersCard`, `AuditsTab`,
+  `AuditsCard`), equipment (`EquipmentTable`, `EquipmentTab`, `EquipmentForm`),
+  home (`QuickActions`, `KpiGrid`, `HomeSkeleton`, `UpcomingMaintenance`,
+  `HomeTab`), operations (`OperationsTab`, `MaintenanceTab/Section`,
+  `TransfersTab/Section`, `OrdersTab/Section`), profile, requests
+  (`RequestsTable`, `RequestsTab`, `RequestForm`), users (`UsersTable`,
+  `UsersTab`, `ResetDatabaseCard`), layout (`Navbar`, `ErrorBoundary`,
+  `ErrorView`, `NotFoundView`), `App`, context (`AlertContext`, `ConfirmContext`,
+  `ThemeContext`), hooks (`useForm`, `useTableControls`, `usePasswordStrength`,
+  `useModalForm` и data-хуки), ui (`PageHeader`, `EmptyState`, `Modal`,
+  `StatusActions`, `Pagination`, `ListToolbar`, `SortHeader`, `ConfirmDialog`,
+  `PasswordInput`), `api/` (`http`, `endpoints`), `config/statusMachine`,
+  `utils/` (`validation`, `people`, `roles`, `dates`, `apiErrors`,
+  `passwordStrength`).
 
 ## Грабли, о которых легко забыть
 

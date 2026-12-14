@@ -68,7 +68,7 @@ export const UsersTable: React.FC<Props> = ({
             <SortHeader label="Подразделение" sortKey="departmentName" activeKey={sortKey} dir={sortDir} onSort={onSort} />
             <SortHeader label="Роль" sortKey="role" activeKey={sortKey} dir={sortDir} onSort={onSort} />
             <SortHeader label="Дата" sortKey="createdAt" activeKey={sortKey} dir={sortDir} onSort={onSort} />
-            <th>Действия</th>
+            <th className="cell-actions">Действия</th>
           </tr>
         </thead>
         <tbody>
@@ -163,7 +163,7 @@ export const UsersTable: React.FC<Props> = ({
                   <td className="cell-nowrap" data-label="Дата">
                     {formatDate(user.createdAt)}
                   </td>
-                  <td data-label="Действия">
+                  <td className="cell-actions" data-label="Действия">
                     {editable ? (
                       <button className="danger" onClick={() => onDelete(user.id)}>
                         Удалить

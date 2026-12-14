@@ -191,7 +191,7 @@ export const AuditsCard: React.FC<Props> = ({
               <SortHeader label="Локация" sortKey="location" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
               <SortHeader label="Аудитор" sortKey="auditor" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
               <SortHeader label="Статус" sortKey="status" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
-              {canManage && <th>Действия</th>}
+              {canManage && <th className="cell-actions">Действия</th>}
             </tr>
           </thead>
           <tbody>
@@ -218,7 +218,7 @@ export const AuditsCard: React.FC<Props> = ({
                   <td data-label="Аудитор">{displayPerson(item.auditorName, item.auditor)}</td>
                   <td data-label="Статус"><StatusBadge status={item.status} /></td>
                   {canManage && (
-                    <td data-label="Действия">
+                    <td className="cell-actions" data-label="Действия">
                       <StatusActions
                         actions={getStatusActions('audit', item.status)}
                         onChange={(status) => onStatusChange(item.id, status)}

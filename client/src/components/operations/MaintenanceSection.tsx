@@ -285,7 +285,7 @@ export const MaintenanceSection: React.FC<Props> = ({
               <SortHeader label="Стоимость" sortKey="cost" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} className="cell-num" />
               <SortHeader label="Дата" sortKey="startDate" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
               <SortHeader label="Статус" sortKey="status" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
-              {canManage && <th>Действия</th>}
+              {canManage && <th className="cell-actions">Действия</th>}
             </tr>
           </thead>
           <tbody>
@@ -314,7 +314,7 @@ export const MaintenanceSection: React.FC<Props> = ({
                   <td className="cell-nowrap" data-label="Дата">{formatDate(item.startDate)}</td>
                   <td data-label="Статус"><StatusBadge status={item.status} /></td>
                   {canManage && (
-                    <td data-label="Действия">
+                    <td className="cell-actions" data-label="Действия">
                       <StatusActions
                         actions={getStatusActions('maintenance', item.status)}
                         onChange={(status) => onStatusChange(item.id, status)}

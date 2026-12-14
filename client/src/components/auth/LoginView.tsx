@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Boxes } from 'lucide-react';
 import { authApi } from '../../api';
 import { User } from '../../types';
+import { AuthBrand } from './AuthBrand';
 import { FormField } from '../ui/FormField';
 import { PasswordInput } from '../ui/PasswordInput';
 import { ThemeSwitcher } from '../ui/ThemeSwitcher';
-import { APP_NAME, APP_TAGLINE, APP_VERSION } from '../../config/appInfo';
 
 interface Props {
   onSuccess: (user: User) => void;
@@ -59,21 +58,15 @@ export const LoginView: React.FC<Props> = ({ onSuccess }) => {
 
   return (
     <div className="auth-page">
-      <aside className="auth-brand">
-        <span className="auth-brand-mark">
-          <Boxes size={22} aria-hidden="true" />
-        </span>
-        <div>
-          <p className="auth-brand-title">{APP_NAME}</p>
-          <p className="auth-brand-sub">{APP_TAGLINE}</p>
-          <p className="auth-brand-meta">версия {APP_VERSION}</p>
-        </div>
-      </aside>
+      <AuthBrand />
 
       <main className="auth-panel">
         <div className="auth-box">
           <div className="auth-head">
             <h2>Авторизация</h2>
+            <p className="auth-subtitle">
+              Войдите под своей учётной записью для работы с реестром и заявками
+            </p>
           </div>
           {error && <div className="error-banner">{error}</div>}
           <form onSubmit={handleSubmit} noValidate>

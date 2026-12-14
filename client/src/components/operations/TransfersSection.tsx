@@ -227,7 +227,7 @@ export const TransfersSection: React.FC<Props> = ({
               <SortHeader label="Куда" sortKey="to" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
               <th>Оформил</th>
               <SortHeader label="Статус" sortKey="status" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
-              {canManage && <th>Действия</th>}
+              {canManage && <th className="cell-actions">Действия</th>}
             </tr>
           </thead>
           <tbody>
@@ -256,7 +256,7 @@ export const TransfersSection: React.FC<Props> = ({
                   <td data-label="Оформил">{displayPerson(item.transferredByName, item.transferredBy)}</td>
                   <td data-label="Статус"><StatusBadge status={item.status} /></td>
                   {canManage && (
-                    <td data-label="Действия">
+                    <td className="cell-actions" data-label="Действия">
                       <StatusActions
                         actions={getStatusActions('transfer', item.status)}
                         onChange={(status) => onStatusChange(item.id, status)}
