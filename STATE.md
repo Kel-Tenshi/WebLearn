@@ -4,7 +4,22 @@
 описание и запуск, plan.md — решения и ход работ. Все три файла теперь
 отслеживаются git (из `.gitignore` исключены).
 
-## Статус на 2026-12-08
+## Статус на 2026-12-14 (актуально)
+
+- **Визуальный этап, вариант A (P1) закрыт целиком 2026-12-13.** P1.1–P1.10
+  сделаны и проверены, изменения **не закоммичены** (рабочее дерево поверх
+  коммитов 2026-12-08). Подробности — раздел «Визуальный этап» ниже.
+- Проверки: `npx tsc --noEmit` чистый; клиент — 23 набора / 118 тестов; сервер
+  не менялся (72/72 с прошлого прогона). Браузер: обе темы, 1888/1440/1024/390/
+  320 px, горизонтального скролла нет.
+- Фон: сервер `:5000` (nodemon), клиент `:3000` (прокси CRA). Локальная БД —
+  `root`/`root123`, `mustChangePassword` снят.
+- Следующая сессия: (1) закоммитить визуальный этап — файлы и проверки
+  перечислены в разделе «Визуальный этап», пуш только по разрешению;
+  (2) решить, продолжать ли P2/P3 из `plan.md` (открыты палитра, навигация,
+  мобильное меню-drawer, справочники).
+
+## Статус на 2026-12-08 (история)
 
 - Ветка `main` синхронизирована с `origin/main`: пуш `cb641a1`…`2639253` и
   коммита с документацией выполнен 2026-12-08. `plan.md`, `README.md` и
@@ -39,13 +54,261 @@
   - сообщение commit `90b3c51` упоминает scrypt и запрет ТО для списанного
     оборудования, но в диффе только клиентская авторизация: кода scrypt и этого
     запрета в ветке нет (историю не переписывали);
-  - `ForcePasswordChange.tsx` использует inline-стили (margin/width) вместо
-    классов — косметика, при желании вынести в `auth.css`;
+  - `ForcePasswordChange.tsx` — inline-стили убраны в P1.10 (`.auth-submit`,
+    `.auth-alt`), хвост закрыт;
   - локальная БД сброшена 2026-12-08 (перед коммитом этапа): root создан
     заново со случайным 16-символьным паролем и флагом `mustChangePassword`;
     пароль напечатан в консоль при сбросе и сохранён локально вне git
     (`~/.local/state/opencode/projects/Webka/root-password.txt`), в
-    документации его нет. При первом входе root обязан сменить пароль.
+    документации его нет. **На текущей локальной БД снова неактуально:**
+    она пересоздана 2026-12-13 (`root`/`root123`, флаг снят) — см. раздел
+    «Визуальный этап».
+  - **визуальный этап P1 закрыт (2026-12-13), но не закоммичен:** см. раздел
+    «Визуальный этап» ниже — решения, закрытые пункты P1.1–P1.10, проверки,
+    незакоммиченные файлы, следующий шаг и грабли.
+
+## Визуальный этап (P1 закрыт, изменения не закоммичены, 2026-12-13)
+
+**Решение:** вариант **A** — только P1 из `plan.md` (раздел «Этап: визуальный
+слой и полировка интерфейса»). Шрифт — Inter Variable, self-host. Экран входа
+делается последним (P1.10): при активной сессии `/login` редиректит на `/`.
+
+**Как начиналось (аудит 2026-12-13):** аудит всех страниц в браузере, находки и
+предложения P1/P2/P3 записаны в `plan.md`; код тогда не менялся. Открытые
+вопросы были: шрифт, палитра, стиль навигации, мобильное меню, форма
+справочников. Шрифт решён (Inter), объём — вариант A; палитра, навигация,
+мобильное меню и справочники остаются открытыми (это P2/P3). Локальная
+`db.sqlite` перед этапом пересоздана: вход `root`/`root123` работает,
+`mustChangePassword` снят; ключа `ROOT_PASSWORD` в `Server/.env` нет — каким
+способом снят флаг, не зафиксировано.
+
+**Сделано**
+
+- **P1.1 шрифт и шкала.** `client/src/styles/fonts.css` (`@font-face`,
+  `unicode-range` из @fontsource-variable/inter 5.3.2), файлы
+  `client/src/assets/fonts/inter-{latin,cyrillic,cyrillic-ext}-wght-normal.woff2`
+  (96 КБ; latin-ext не включён). Импорт первым в `index.tsx`. Токены
+  `--font-sans`/`--font-mono` в `theme.css`; `body` 14 px / line-height 1.5,
+  шкала `h1` 28/700, `h2` 24/700, `h3` 16/600 с `line-height 1.25` и
+  `letter-spacing -0.01em` в `base.css`. Браузерные `margin` заголовков не
+  сбрасывались: на них завязаны `.profile-grid h3`, `.home-hero h2`,
+  `.modal-head h3`.
+- **P1.2 шапка страницы.** `client/src/components/ui/PageHeader.tsx` —
+  `title`, необязательные `count` (пилюля, `tabular-nums`, `aria-label`, 0
+  показывается) и `description`. Стили `.page-header*` в `base.css`: 24 px
+  сверху, разделитель `1px var(--line)`, 20 px до тулбара. Подключена в
+  `EquipmentTab`, `RequestsTab`, `UsersTab`, `AuditsTab`, `DirectoryTab`,
+  `OperationsTab` (описание по подразделу), `ProfileTab` — включая ветки
+  загрузки и ошибки. Счётчик списков — `controls.filteredTotal`; инвентаризация —
+  `audits.length`; в справочниках/операциях/профиле счётчика нет. Главная
+  осталась с hero-блоком. Тест
+  `__tests__/components/ui/PageHeader.test.tsx` (3 теста).
+- **P1.3 таблицы.** Новый токен `--table-row-alt` в `theme.css` (`#faf9fe`
+  светлая, `#1e1b2b` тёмная). В `lists.css` — `@media (min-width: 481px)`:
+  `tbody tr` фон `--surface`, зебра `nth-child(even)` → `--table-row-alt`,
+  `:hover` → `--surface-2`, переход фона 0.12 с; `thead th` —
+  `position: sticky; top: 0; z-index: 2` + `box-shadow: inset 0 -1px 0
+  var(--line)` (граница не уезжает при скролле). `.table-scroll` там же:
+  `max-height: calc(100vh - 260px)` и `overflow-y: auto` — длинный список
+  скроллится внутри, заголовок липнет к верхней кромке контейнера. Мобильные
+  ≤480 px не затронуты (правила вне медиазапроса не пишутся): карточки остаются
+  без зебры, `td[data-label]` в порядке.
+- **P1.4 числовые колонки.** Класс `cell-num` в `lists.css`
+  (`.data-table th/td.cell-num`: `text-align: right`,
+  `font-variant-numeric: tabular-nums`, `nowrap`; у `th` подпись сортировки
+  прижата вправо через `.sort-label { justify-content: flex-end }`). Применён к
+  «Стоимость» (оборудование, ТО), «Сумма» (заказы) и ID/№ (заявки,
+  пользователи, ТО, перемещения, инвентаризация) — `SortHeader` получил
+  `className="cell-num"`, ячейки — `className="cell-nowrap cell-num"`.
+- **P1.5 формат дат.** Новый `client/src/utils/dates.ts`: `formatDate`
+  (`15.04.2024`) и `formatDateTime` (`08.12.2026, 22:41`); ISO-строка
+  разбирается регуляркой без `Date` (без сдвига часового пояса), секунды и
+  `T`-разделитель отбрасываются, пустое — `—`, невалидное — как есть.
+  Применено: заявки (`createdAt`), ТО (`startDate`), перемещения
+  (`transferDate`), заказы (`orderDate`), инвентаризации (`auditDate`),
+  «Последние заявки» главной. В оборудовании дата только в форме
+  (`input type=date`), в пользователях колонки даты нет. Сортировка — по
+  исходным значениям. Тест `__tests__/utils/dates.test.ts` (6 тестов).
+- **P1.6 пустое состояние.** `client/src/components/ui/EmptyState.tsx` —
+  `title`, необязательные `hint`, `onReset` (добавляет кнопку «Сбросить
+  фильтры»), `compact`; иконка `SearchX` при активных фильтрах, иначе `Inbox`.
+  Стили `.empty-state*` в `lists.css`: круг под иконку `--surface-2`, заголовок
+  14/600, подсказка 13 px `--ink-muted`, компактный вид для карточек
+  справочников. В таблицах — строка `tr.empty-row` с `td.empty-cell`
+  (`padding: 0`, фон прозрачный, зебра/hover не применяются; на ≤480 px строка
+  не превращается в карточку), заголовок колонок остаётся на месте. Текст:
+  пустой список — «… пока нет» + подсказка, что делать; активный
+  поиск/фильтры — «… не найдено» + «Измените запрос или сбросьте фильтры.» +
+  кнопка сброса. Подключено: `EquipmentTable`, `RequestsTable`, `UsersTable`,
+  `MaintenanceSection`, `TransfersSection`, `OrdersSection`, `AuditsCard`
+  (пропсы `hasActiveFilters`/`onResetFilters` передают `EquipmentTab`,
+  `RequestsTab`, `UsersTab`); в `DepartmentsCard`, `LocationsCard`,
+  `CategoriesCard`, `SuppliersCard` — `EmptyState compact` вместо
+  `<p className="muted directory-empty">`. Дубль «Ничего не найдено» из
+  `Pagination.tsx` убран (`filteredTotal === 0` → компонент не рендерится),
+  `.directory-empty` из `base.css` удалён. Тест
+  `__tests__/components/ui/EmptyState.test.tsx` (4 теста).
+- **P1.7 крестик поиска.** Токен `--icon-x` в `theme.css` (data-URI SVG,
+  нейтральная маска), в `base.css` — `input[type='search']`:
+  `::-webkit-search-decoration` скрыт, `::-webkit-search-cancel-button` —
+  `appearance: none`, маска `--icon-x` 14×14, `background-color: var(--ink-faint)`,
+  hover — `var(--ink)`, `opacity 0.8 → 1`. Правило глобальное: покрывает
+  `ListToolbar` (оборудование, заявки, операции, инвентаризация, пользователи)
+  и `input.directory-search` во всех четырёх карточках. Нативный синий «×»
+  больше не показывается. Ограничение: псевдоэлемент только Chromium
+  (WebKit/Blink); в Firefox у `type=search` своего крестика нет — разметку не
+  меняли.
+- **P1.8 кнопки.** В `base.css` общий `button`: `display: inline-flex`,
+  `gap: 6px`, `min-height: 34px`, `padding: 0 14px`, `border-radius: 8px`, фон
+  secondary `--surface-2`, `font-weight: 500`, `line-height: 1.2`, переходы
+  background/border/shadow/transform. `button.primary` — тень
+  `0 1px 2px rgba(33,30,51,.18)`, hover `0 2px 6px`, `:active` —
+  `--primary-active` + `translateY(1px)`. Плотные контролы исключены из
+  `min-height` (`.brand`, `.tabs button`, `.profile button`,
+  `.theme-switcher button`, `.pager button`, `.icon-action`, `.status-action`) —
+  их высоты 26–30 px сохранены. В `lists.css` hover `.list-reset` и
+  `.empty-state-reset` переведён на `--surface-3` (фон стал `--surface-2`),
+  `.empty-state-reset` добавлен в мобильное правило 44 px.
+- **P1.9 бейджи статусов.** `ui.css`: `.status-badge` — `inline-flex` вместо
+  `inline-block`, `gap: 6px`, padding `3px 9px 3px 8px`; точка
+  `::before` — 6 px круг с `background: currentColor`, поэтому цвет совпадает с
+  тоном (`tone-success/warning/danger/info/neutral`) в обеих темах. Разметка
+  `StatusBadge` не менялась, `config/statusMachine.ts` не трогали.
+- **P1.10 экран входа.** `auth.css` переписан на двухпанельную раскладку:
+  `.auth-page` (grid, десктоп `1.05fr / 1fr`), `.auth-brand` (градиент
+  `--auth-brand-1…4`, сетка-фон через `::before` с `mask-image`, иконка
+  `Boxes`, название, подпись, версия), `.auth-panel` + `.auth-box`
+  (radius 14, max-width 380), `.auth-theme` (`position: fixed`, правый нижний
+  угол), `.auth-submit` (100%, 40 px; на ≤900 px — 44 px), `.auth-alt`.
+  Токены `--auth-brand-1…4` добавлены в `theme.css` для светлой и тёмной тем.
+  `config/appInfo.ts` — `APP_NAME`/`APP_TAGLINE`/`APP_VERSION` (версия из
+  `package.json`, default-импорт: named-импорт `version` валит webpack-dev-
+  overlay). `LoginView` и `RegisterView` переведены на новую разметку,
+  `ThemeSwitcher` вынесен из карточки, inline-стили убраны; то же в
+  `ForcePasswordChange` (`.auth-submit`/`.auth-alt`). `.link-btn` — без
+  постоянного подчёркивания, подчёркивание на hover. На ≤900 px одна колонка:
+  брендовая шапка `auto`, форма в `1fr` по центру, `align-content: start`.
+  `.auth-wrap` остался только ради `ForcePasswordChange`.
+
+**Проверки (2026-12-13)**
+
+- `cd client && npx tsc --noEmit` — чисто (после P1.3–P1.5 тоже).
+- Полный прогон после P1.3–P1.5 (2026-12-13): клиент
+  `CI=true npx react-scripts test --watchAll=false` — 22 набора / 114 тестов,
+  все зелёные; сервер `npm test` — 72/72.
+- Браузер (сессия root): `/`, `/equipment`, `/requests`, `/operations/*`,
+  `/directory`, `/audits`, `/users`, `/profile` на 1440/1024/390/320 px —
+  `scrollWidth === innerWidth`; Inter грузится (latin + cyrillic,
+  cyrillic-ext по требованию), счётчик шапки 5 → 2 → 0 при поиске, обе темы.
+- Вход/выход перепроверены вручную: `root`/`root123`, сессия переживает reload,
+  `/login` при активной сессии уводит на `/`.
+- P1.3 проверено в браузере (сессия root): `/equipment` и `/requests` на 1440 px
+  в обеих темах — зебра и подсветка строки при наведении видны, фон бейджей и
+  кнопок не ломается; sticky `thead` проверен искусственным `max-height`
+  (`scrollTop = 120` оставляет `th` у кромки контейнера); 390 и 320 px —
+  карточки без зебры, `scrollWidth === innerWidth`; `/operations/*`, `/audits`,
+  `/users` — таблицы и строки на месте.
+- P1.4 проверено в браузере: `/equipment`, `/requests`, `/operations/maintenance`,
+  `/operations/orders`, `/users`, `/audits` на 1440/1024 px — заголовки и
+  значения числовых колонок справа, `tabular-nums` применяется, «—» тоже
+  справа; 390/320 px — карточки с подписью слева и числом справа, скролла нет.
+  `tsc --noEmit` после правок чистый; Jest не гонялся (менялись только классы
+  разметки, ни один тест классы не проверяет).
+- P1.5: `tsc --noEmit` чистый; `CI=true npx react-scripts test --watchAll=false
+  dates RequestsTable RecentRequests` — 2 набора / 11 тестов, затем полный suite
+  (22/114, см. выше). В браузере: `/requests` —
+  `08.12.2026, 22:41`, `/operations/maintenance` и `/orders`, `/audits` —
+  `15.04.2024`/`20.04.2024`/`01.04.2024`, главная — «Ремонт · 08.12.2026,
+  22:41»; сортировка по дате не изменилась.
+- P1.6: `tsc --noEmit` чистый; точечно `EmptyState RequestsTable UsersTable
+  LocationsCard DirectoryTab` — 5 наборов / 24 теста, затем полный клиентский
+  suite — 23 набора / 118 тестов, все зелёные. Сервер не менялся (72/72
+  остаётся с прошлого прогона). В браузере (сессия root, обе темы): `/equipment`
+  и `/audits` с поиском `zzz` — строка «не найдено» с иконкой, подсказкой и
+  «Сбросить фильтры», шапка таблицы на месте, пагинация при пустой выборке не
+  показывается; `/directory` — карточка «Локации» после поиска показывает
+  `compact`-состояние в тех же габаритах; 390 px — пустое состояние без
+  карточки-рамки, `scrollWidth === innerWidth`.
+- P1.7: правки только CSS (`base.css`, `theme.css`), TypeScript и тесты не
+  затрагивались. В браузере (обе темы): `/equipment` и `/directory` (поиск
+  «zzz»/«склад») — крестик серый (`--ink-faint`), при наведении темнеет,
+  нативного синего кружка нет; размер 14 px одинаков в тулбаре и в компактном
+  поиске карточки.
+- P1.8: правки только CSS (`base.css`, `lists.css`); `tsc --noEmit` чистый,
+  полный клиентский suite — 23/118, зелёные. В браузере (root, обе темы):
+  тулбар `/equipment`, модалка «Добавить оборудование» (Отмена 34 px на
+  `--surface-2`, primary 34 px с мягкой тенью), `/profile`, `/requests`
+  (статус-кнопки остались 24 px), экран входа после выхода и повторный вход
+  `root`/`root123`; на 390/320 px — все страницы без горизонтального скролла,
+  тулбар/поля 44 px; проверены `/`, `/equipment`, `/requests`,
+  `/operations/maintenance`, `/operations/orders`, `/directory`, `/audits`,
+  `/users`, `/profile`.
+- P1.9: правка только CSS (`ui.css`). `/requests`, `/operations/maintenance`,
+  `/equipment`, `/audits`, главная — точка в цвет тона видна в обеих темах,
+  бейдж не переносится; на 1024/1440 колонки не сдвинулись,
+  `scrollWidth === innerWidth`; 390/320 — карточки на месте, переполнения нет.
+- P1.10: `tsc --noEmit` чистый; полный клиентский suite — 23/118, зелёные
+  (`auth`/`App` — 3 набора / 15 тестов отдельно). В браузере: `/login` и
+  `/register` в светлой и тёмной темах на 1888 px и 390/320 px — две панели,
+  градиент с сеткой, версия 0.1.0, переключатель темы в правом нижнем углу,
+  `scrollWidth === innerWidth`, форма по центру; выход и повторный вход
+  `root`/`root123` работают. По дороге поймана ошибка сборки: named-импорт
+  `version` из `package.json` давал красный webpack-overlay — заменён на
+  default-импорт (`appInfo.ts`).
+
+**Не закоммичено** (рабочее дерево поверх коммитов 2026-12-08)
+
+- новые: `client/src/styles/fonts.css`, `client/src/assets/fonts/*.woff2` (3),
+  `client/src/components/ui/PageHeader.tsx`,
+  `client/src/__tests__/components/ui/PageHeader.test.tsx`,
+  `client/src/components/ui/EmptyState.tsx`,
+  `client/src/__tests__/components/ui/EmptyState.test.tsx`,
+  `client/src/config/appInfo.ts`,
+  `client/src/utils/dates.ts`, `client/src/__tests__/utils/dates.test.ts`;
+- изменены: `client/src/index.tsx`, `client/src/index.css`,
+  `client/src/styles/base.css`, `client/src/styles/theme.css`,
+  `client/src/styles/lists.css`, `client/src/styles/ui.css`,
+  `client/src/styles/auth.css`,
+  `auth/LoginView.tsx`, `auth/RegisterView.tsx`, `auth/ForcePasswordChange.tsx`,
+  `EquipmentTab.tsx`, `RequestsTab.tsx`, `UsersTab.tsx`, `AuditsTab.tsx`,
+  `DirectoryTab.tsx`, `OperationsTab.tsx`, `ProfileTab.tsx`,
+  `EquipmentTable.tsx`, `RequestsTable.tsx`, `UsersTable.tsx`,
+  `MaintenanceSection.tsx`, `TransfersSection.tsx`, `OrdersSection.tsx`,
+  `AuditsCard.tsx`, `DepartmentsCard.tsx`, `LocationsCard.tsx`,
+  `CategoriesCard.tsx`, `SuppliersCard.tsx`, `Pagination.tsx`,
+  `RecentRequests.tsx`, `plan.md`, `STATE.md`.
+
+**Следующий шаг — P1 закрыт.** Дальше: коммит визуального этапа (по разрешению
+пользователя), затем решение по P2/P3 из `plan.md` (там открыты палитра,
+навигация, мобильное меню, справочники).
+
+**Грабли для следующих пунктов**
+
+- На ≤480 px таблицы превращаются в карточки через `td[data-label]`; hover и
+  зебра не должны ломать этот вид — проверять 390 и 320 px.
+- Sticky `thead` работает только внутри `.table-scroll`; у `th` непрозрачный
+  фон, а линию внизу держит `box-shadow`, не `border` (иначе уезжает при
+  скролле). `max-height` контейнера задан при ≥481 px — на телефоне его нет.
+- P1.5 (даты) затрагивает тесты со сравнением строк — сначала `grep` по
+  `client/src/__tests__/`.
+- P1.8–P1.9 (кнопки, бейджи): не сломать тач-таргеты 44 px и карточки на мобиле.
+- P1.10: `/login` доступен только без сессии — сначала «Выйти» или приватное окно.
+- P1.6: пустая строка таблицы — `tr.empty-row` + `td.empty-cell`; правила
+  зебры/hover в медиазапросе ≥481 px с той же специфичностью, поэтому
+  прозрачность держится порядком правил в `lists.css` (пустое состояние идёт
+  ниже). Новые таблицы с пустым результатом должны повторять эту разметку,
+  иначе строка будет полосатой.
+
+- P1.8: базовый `button` теперь задаёт высоту 34 px и фон `--surface-2`;
+  новые компактные кнопки (иконки, пагинация, статусы, навигация) обязаны
+  попадать в список исключений `min-height`, иначе разъедутся топбар/строки.
+  Тач-таргеты 44 px на ≤480 px сидят в медиазапросах и перебивают базу.
+- JSON из `package.json` импортировать только default-импортом: named-импорт
+  `{ version }` проходит `tsc`, но валит webpack-dev-overlay
+  («only default export is available soon»).
+
+**Окружение:** сервер `:5000` (nodemon), клиент `:3000` запущены; локальная БД —
+`root`/`root123`, `mustChangePassword` снят.
 
 ## Клиент (`client/src`)
 
@@ -108,7 +371,7 @@
 | `directory/` | `DirectoryTab` (4 карточки), `AuditsTab` (отдельная страница), `DepartmentsCard`, `LocationsCard`, `CategoriesCard`, `SuppliersCard`, `AuditsCard` — карточка с локальной формой, поиском и пагинацией |
 | `profile/` | `ProfileTab` — ФИО/подразделение и смена пароля (две формы `useForm`) |
 | `users/` | `UsersTab`, `UsersTable`, `ResetDatabaseCard` (виден только root) |
-| `ui/` | `Modal`, `FormField`, `PasswordInput`, `SlideReveal`, `ListToolbar`, `SortHeader`, `Pagination`, `StatusActions`, `StatusBadge`, `Loading`, `ConfirmDialog`, `ThemeSwitcher` |
+| `ui/` | `Modal`, `FormField`, `PasswordInput`, `SlideReveal`, `ListToolbar`, `SortHeader`, `Pagination`, `StatusActions`, `StatusBadge`, `Loading`, `ConfirmDialog`, `ThemeSwitcher`, `PageHeader`, `EmptyState` |
 
 Контексты: `ThemeContext` (`light|dark|system`, `localStorage.theme`, `data-theme`),
 `AlertContext` (тосты, `showAlert`/`showApiError`), `ConfirmContext` (промис-подтверждение).
@@ -117,21 +380,26 @@
 
 - `config/statusMachine.ts` — клиентская копия графа переходов + подписи кнопок,
   тон danger/primary, тон бейджей. **Синхронизировать с `Server/stateMachine.js`.**
+- `config/appInfo.ts` — `APP_NAME`, `APP_TAGLINE`, `APP_VERSION` (версия из
+  `package.json`, только default-импорт) для брендовой панели входа.
 - `config/lists.ts` — перечисления для фильтров и веса сортировки
   (`PRIORITY_RANK`, `REQUEST_STATUS_RANK`, `USER_ROLE_RANK`), `ROLE_OPTIONS`.
 - `utils/roles.ts` — `isManagerRole`, `isAdminRole`, `roleLabel`.
 - `utils/validation.ts` — `requiredText`, `minTextLength`, `maxTextLength`,
   `nonNegativeNumber`, `collect`.
 - `utils/people.ts` — `displayPerson(fullName, fallback)`.
+- `utils/dates.ts` — `formatDate` (`15.04.2024`), `formatDateTime`
+  (`08.12.2026, 22:41`); разбор ISO-строки без `Date`, пустое — `—`.
 - `utils/apiErrors.ts` — заголовок/текст/тон для 0, 400, 401, 403, 404, 409, 413,
   422, 429, 500, 502, 503, 504.
 - `utils/passwordStrength.ts` — zxcvbn с ru/common словарями; оценка → класс/ширина/подсказка.
 
 ### Стили (`styles/`)
 
-`theme.css` (палитры, CSS-переменные) → `base.css` (каркас, шапка, кнопки, карточки,
-таблицы, danger-zone) → `auth.css`, `forms.css` (поля, пароль, бегущая полоса
-проверки), `lists.css` (тулбар, таблица, пагинация), `ui.css` (бейджи, статус-кнопки,
+`fonts.css` (@font-face Inter Variable, self-host) → `theme.css` (палитры, CSS-переменные, `--font-sans`, `--icon-x`, `--auth-brand-1…4`) → `base.css` (каркас, шапка, кнопки, карточки,
+таблицы, danger-zone) → `auth.css` (две панели входа, карточка, ссылки),
+`forms.css` (поля, пароль, бегущая полоса проверки), `lists.css` (тулбар, таблица,
+пагинация, пустое состояние), `ui.css` (бейджи с точкой, статус-кнопки,
 спиннер), `toasts.css`, `error.css`, `users.css`, `home.css`.
 Порядок импорта задан в `index.tsx` и влияет на каскад.
 
@@ -142,11 +410,20 @@
   полях закрытие подтверждается (`useModalForm` + `useForm.isDirty`).
 - Мобильная шапка (≤768px): `.tabs`/`.profile` скрыты, включён `.menu-toggle`
   (виден только в этом диапазоне), открытое меню — блок в потоке (не overlay) с
-  тач-таргетами 44px; `.auth-box` — `width:100%; max-width:340px`.
+  тач-таргетами 44px.
+- Вход/регистрация (P1.10): `.auth-page` — grid из двух панелей (`1.05fr/1fr`
+  на десктопе), `.auth-brand` с градиентом `--auth-brand-1…4` и сеткой-фоном,
+  `.auth-box` — max-width 380, radius 14; `ThemeSwitcher` — fixed в правом
+  нижнем углу. На ≤900px — одна колонка: компактная брендовая шапка + форма.
+  `ForcePasswordChange` остался на старом центрированном `.auth-wrap` (общая
+  карточка, без брендовой панели).
 - Таблицы на ≤480px — карточки: `td[data-label]` даёт подпись через
   `::before`, `thead` скрыт, `.table-scroll` без горизонтального скролла;
   ячейка действий без подписи, кнопки 44px. 481–1024px — обычная таблица со
   скроллом внутри `.table-scroll`. `data-label` обязателен у новых `<td>`.
+  На ≥481 px `.table-scroll` ограничен `max-height: calc(100vh - 260px)` и
+  прокручивается, `thead` липкий; строки — зебра + hover. Числовые ячейки и
+  заголовки — класс `cell-num` (справа, `tabular-nums`).
 - На ≤480px тулбар (поиск, фильтры, «Сбросить», кнопка действия) — на всю
   ширину с тач-таргетами 44px; пагинация — диапазон/размер страницы, под ними
   только стрелки 44px (номера скрыты); `.form-row` в одну колонку, поля и
@@ -248,18 +525,19 @@ maintenance_logs/transfers`; `suppliers ← orders`; `users ← tokens`.
 
 ## Тесты и проверки
 
-- Клиент: `CI=true npx react-scripts test --watchAll=false` (20 / 90), плюс
+- Клиент: `CI=true npx react-scripts test --watchAll=false` (23 / 118), плюс
   `npx tsc --noEmit`. Тесты — в `client/src/__tests__/` с зеркальной структурой
   (`api/`, `components/`, `config/`, `hooks/`, `utils/`). Конфиг Jest в
   `client/package.json`: `resetMocks: true` (реализации моков задавать в
   `beforeEach`), маппинг `react-router/dom` и словари zxcvbn.
-- Сервер: `npm test` (61). `test/helpers.js` ставит `DB_FILE=':memory:'` и
+- Сервер: `npm test` (72). `test/helpers.js` ставит `DB_FILE=':memory:'` и
   `ROOT_PASSWORD='root123'` **до** импорта подключения/приложения, поднимает
   приложение на свободном порту, даёт cookie-jar (`createClient`).
 - Тестовые наборы клиента: auth (Login/Register), directory (DirectoryTab/
   LocationsCard), home (QuickActions), profile, requests (RequestsTable), users
   (UsersTable), Navbar, App, useTableControls, usePasswordStrength, statusMachine,
-  validation, people, roles, apiErrors, http.
+  validation, people, roles, dates, apiErrors, http, ui (PageHeader, EmptyState,
+  Modal), useForm.
 
 ## Грабли, о которых легко забыть
 
@@ -273,8 +551,9 @@ maintenance_logs/transfers`; `suppliers ← orders`; `users ← tokens`.
   генерируется 16 символов, печатается в консоль один раз, флаг
   `mustChangePassword` блокирует всё, кроме `/user/me*` (403 с кодом).
   `reset-db` создаёт root заново (новый пароль/флаг). Клиент при флаге показывает
-  только экран `ForcePasswordChange`. Локальная `db/db.sqlite` сброшена
-  2026-12-08; root — временный пароль из консоли/локального файла, флаг активен.
+  только экран `ForcePasswordChange`. Локальная `db/db.sqlite` пересоздана
+  2026-12-13: `root`/`root123`, флаг `mustChangePassword` снят (пароль
+  `ROOT_PASSWORD` в `Server/.env` не задан).
 - Граф статусов продублирован (сервер + клиент) — менять синхронно.
 - `equipment` PUT: если `commissioningDate` отсутствует в теле — значение
   сохраняется, если передан `null` — очищается.

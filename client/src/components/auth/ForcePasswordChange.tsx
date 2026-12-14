@@ -98,15 +98,14 @@ export const ForcePasswordChange: React.FC<Props> = ({ user, onChanged, onLogout
 
           <button
             type="submit"
-            className="primary"
-            style={{ width: '100%', marginTop: '10px' }}
+            className="primary auth-submit"
             disabled={form.submitting}
           >
             {form.submitting ? 'Сохранение…' : 'Сменить пароль'}
           </button>
         </form>
 
-        <div style={{ marginTop: 12 }}>
+        <div className="auth-alt">
           <button type="button" className="link-btn" onClick={onLogout}>
             Выйти из аккаунта
           </button>

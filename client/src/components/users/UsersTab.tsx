@@ -7,6 +7,7 @@ import { useConfirm } from '../../context/ConfirmContext';
 import { UsersTable } from './UsersTable';
 import { ResetDatabaseCard } from './ResetDatabaseCard';
 import { ListToolbar } from '../ui/ListToolbar';
+import { PageHeader } from '../ui/PageHeader';
 import { Pagination } from '../ui/Pagination';
 import { Loading } from '../ui/Loading';
 import { ErrorView } from '../layout/ErrorView';
@@ -81,7 +82,10 @@ export const UsersTab: React.FC<{ currentUser: User }> = ({ currentUser }) => {
   if (loading) {
     return (
       <div className="tab-container">
-        <h2>Пользователи</h2>
+        <PageHeader
+          title="Пользователи"
+          description="Учётные записи, роли и доступы."
+        />
         <Loading label="Загрузка пользователей…" />
       </div>
     );
@@ -90,7 +94,10 @@ export const UsersTab: React.FC<{ currentUser: User }> = ({ currentUser }) => {
   if (error) {
     return (
       <div className="tab-container">
-        <h2>Пользователи</h2>
+        <PageHeader
+          title="Пользователи"
+          description="Учётные записи, роли и доступы."
+        />
         <ErrorView error={error} onRetry={reload} />
       </div>
     );
@@ -98,7 +105,11 @@ export const UsersTab: React.FC<{ currentUser: User }> = ({ currentUser }) => {
 
   return (
     <div className="tab-container">
-      <h2>Пользователи</h2>
+      <PageHeader
+        title="Пользователи"
+        count={controls.filteredTotal}
+        description="Учётные записи, роли и доступы."
+      />
 
       <ListToolbar
         search={controls.search}
@@ -125,6 +136,8 @@ export const UsersTab: React.FC<{ currentUser: User }> = ({ currentUser }) => {
         sortKey={controls.sortKey}
         sortDir={controls.sortDir}
         onSort={controls.toggleSort}
+        hasActiveFilters={controls.hasActiveFilters}
+        onResetFilters={controls.resetFilters}
       />
 
       <Pagination

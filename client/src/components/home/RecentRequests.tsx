@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { RequestItem } from '../../types';
 import { StatusBadge } from '../ui/StatusBadge';
+import { formatDateTime } from '../../utils/dates';
 
 interface Props {
   items: RequestItem[];
@@ -23,7 +24,7 @@ export const RecentRequests: React.FC<Props> = ({
           <div className="recent-main">
             <b>{item.title}</b>
             <span className="recent-meta">
-              {item.type} · {(item.createdAt || '').slice(0, 16)}
+              {item.type} · {formatDateTime(item.createdAt)}
             </span>
           </div>
           <StatusBadge status={item.status} />

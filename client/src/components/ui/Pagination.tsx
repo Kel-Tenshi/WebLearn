@@ -47,18 +47,16 @@ export const Pagination: React.FC<Props> = ({
   pageSizeOptions = [10, 25, 50],
   compact = false,
 }) => {
-  if (total === 0) return null;
+  if (total === 0 || filteredTotal === 0) return null;
 
   const hasPages = pageCount > 1;
 
   return (
     <div className={`list-pagination${compact ? ' compact' : ''}`}>
       <span className="list-range">
-        {filteredTotal === 0
-          ? 'Ничего не найдено'
-          : `${from}–${to} из ${filteredTotal}${
-              filteredTotal !== total ? ` (всего ${total})` : ''
-            }`}
+        {`${from}–${to} из ${filteredTotal}${
+          filteredTotal !== total ? ` (всего ${total})` : ''
+        }`}
       </span>
 
       {hasPages && (

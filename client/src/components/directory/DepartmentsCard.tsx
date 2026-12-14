@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowUpDown, Check, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Department } from '../../types';
 import { FormField } from '../ui/FormField';
+import { EmptyState } from '../ui/EmptyState';
 import { Pagination } from '../ui/Pagination';
 import { useForm } from '../../hooks/useForm';
 import { useTableControls } from '../../hooks/useTableControls';
@@ -206,9 +207,12 @@ export const DepartmentsCard: React.FC<Props> = ({
       )}
 
       {controls.filteredTotal === 0 ? (
-        <p className="muted directory-empty">
-          {items.length === 0 ? 'Подразделений пока нет' : 'Ничего не найдено'}
-        </p>
+        <EmptyState
+          compact
+          title={items.length === 0 ? 'Подразделений пока нет' : 'Ничего не найдено'}
+          hint={items.length === 0 ? undefined : 'Измените запрос или сбросьте фильтры.'}
+          onReset={items.length === 0 ? undefined : controls.resetFilters}
+        />
       ) : (
         <ul className="directory-list">
           {controls.items.map((item) => (

@@ -5,6 +5,7 @@ import { StatusBadge } from '../ui/StatusBadge';
 import { StatusActions } from '../ui/StatusActions';
 import { SortHeader } from '../ui/SortHeader';
 import { ListToolbar } from '../ui/ListToolbar';
+import { EmptyState } from '../ui/EmptyState';
 import { Pagination } from '../ui/Pagination';
 import { Modal } from '../ui/Modal';
 import { useForm } from '../../hooks/useForm';
@@ -24,6 +25,7 @@ import {
 } from '../../utils/validation';
 import { getStatusActions } from '../../config/statusMachine';
 import { displayPerson } from '../../utils/people';
+import { formatDate } from '../../utils/dates';
 import { ORDER_STATUSES, toOptions } from '../../config/lists';
 
 interface Props {
@@ -255,7 +257,7 @@ export const OrdersSection: React.FC<Props> = ({
               <SortHeader label="Дата" sortKey="orderDate" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
               <SortHeader label="Поставщик" sortKey="supplier" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
               <SortHeader label="Наименование" sortKey="title" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
-              <SortHeader label="Сумма" sortKey="totalAmount" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
+              <SortHeader label="Сумма" sortKey="totalAmount" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} className="cell-num" />
               <th>Создал</th>
               <SortHeader label="Статус" sortKey="status" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
               {canManage && <th>Действия</th>}
@@ -263,17 +265,27 @@ export const OrdersSection: React.FC<Props> = ({
           </thead>
           <tbody>
             {controls.items.length === 0 ? (
-              <tr>
-                <td colSpan={canManage ? 8 : 7} align="center">Заказов не найдено</td>
+              <tr className="empty-row">
+                <td colSpan={canManage ? 8 : 7} className="empty-cell">
+                  <EmptyState
+                    title={controls.hasActiveFilters ? 'Заказов не найдено' : 'Заказов пока нет'}
+                    hint={
+                      controls.hasActiveFilters
+                        ? 'Измените запрос или сбросьте фильтры.'
+                        : 'Созданные заказы поставщикам появятся здесь.'
+                    }
+                    onReset={controls.hasActiveFilters ? controls.resetFilters : undefined}
+                  />
+                </td>
               </tr>
             ) : (
               controls.items.map((item) => (
                 <tr key={item.id}>
                   <td className="cell-nowrap" data-label="Номер"><code>{item.orderNumber}</code></td>
-                  <td className="cell-nowrap" data-label="Дата">{item.orderDate}</td>
+                  <td className="cell-nowrap" data-label="Дата">{formatDate(item.orderDate)}</td>
                   <td data-label="Поставщик">{item.supplierName || '—'}</td>
                   <td data-label="Наименование"><b>{item.title}</b></td>
-                  <td className="cell-nowrap" data-label="Сумма">{item.totalAmount.toLocaleString()} ₽</td>
+                  <td className="cell-nowrap cell-num" data-label="Сумма">{item.totalAmount.toLocaleString()} ₽</td>
                   <td data-label="Создал">{displayPerson(item.createdByName, item.createdBy)}</td>
                   <td data-label="Статус"><StatusBadge status={item.status} /></td>
                   {canManage && (

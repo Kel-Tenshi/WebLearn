@@ -4,12 +4,19 @@ import { User } from '../../types';
 import { MaintenanceTab } from './MaintenanceTab';
 import { TransfersTab } from './TransfersTab';
 import { OrdersTab } from './OrdersTab';
+import { PageHeader } from '../ui/PageHeader';
 
 const SECTIONS = [
   { key: 'maintenance', label: 'ТО и ремонт' },
   { key: 'transfers', label: 'Перемещения' },
   { key: 'orders', label: 'Снабжение и заказы' },
 ];
+
+const SECTION_DESCRIPTIONS: Record<string, string> = {
+  maintenance: 'Журнал технического обслуживания и ремонта.',
+  transfers: 'Передачи оборудования между локациями.',
+  orders: 'Заказы на закупку и поставку оборудования.',
+};
 
 export const OperationsTab: React.FC<{ user: User }> = ({ user }) => {
   const { section } = useParams<{ section: string }>();
@@ -23,7 +30,10 @@ export const OperationsTab: React.FC<{ user: User }> = ({ user }) => {
 
   return (
     <div className="tab-container">
-      <h2>Операции</h2>
+      <PageHeader
+        title="Операции"
+        description={SECTION_DESCRIPTIONS[current || 'maintenance']}
+      />
 
       <div className="sub-nav">
         {SECTIONS.map((item) => (

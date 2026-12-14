@@ -2,8 +2,35 @@ body {
   margin: 0;
   background-color: var(--bg);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Шкала заголовков: единый вертикальный ритм. Отступы (margin) у заголовков
+   намеренно оставлены браузерными — их подгоняют конкретные блоки. */
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 16px;
+  font-weight: 600;
 }
 
 /* Полоса прокрутки в цветах темы: иначе в Chromium overlay-скроллбар
@@ -261,6 +288,48 @@ html {
   padding: 0 16px;
 }
 
+/* Шапка страницы: название + счётчик + описание, разделитель до тулбара */
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-header-title h2 {
+  margin: 0;
+}
+
+.page-header-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-header-desc {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
 .form-card,
 .card {
   background: var(--surface);
@@ -325,19 +394,76 @@ input:-webkit-autofill:focus {
   transition: background-color 9999s ease-out 0s;
 }
 
-button {
+/* Поле поиска: свой крестик вместо нативного синего «×» */
+input[type='search']::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0 2px 0 4px;
+  background-color: var(--ink-faint);
+  -webkit-mask: var(--icon-x) center / 14px 14px no-repeat;
+  mask: var(--icon-x) center / 14px 14px no-repeat;
   cursor: pointer;
+  opacity: 0.8;
+}
+
+input[type='search']::-webkit-search-cancel-button:hover {
+  background-color: var(--ink);
+  opacity: 1;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.06s ease;
+}
+
+/* Навигация, пагинация и иконки сохраняют свою плотность */
+.brand,
+.tabs button,
+.profile button,
+.theme-switcher button,
+.pager button,
+.icon-action,
+.status-action {
+  min-height: 0;
 }
 
 button.primary {
   background: var(--primary);
   color: var(--on-primary);
   border-color: var(--primary);
+  box-shadow: 0 1px 2px rgba(33, 30, 51, 0.18);
 }
 
 button.primary:hover {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
+  box-shadow: 0 2px 6px rgba(33, 30, 51, 0.2);
+}
+
+button.primary:active {
+  background: var(--primary-active);
+  border-color: var(--primary-active);
+  box-shadow: none;
+  transform: translateY(1px);
 }
 
 button.danger {
@@ -596,11 +722,6 @@ button.danger-solid:hover {
   color: var(--ink-muted);
   font-size: 12px;
   line-height: 1.4;
-}
-
-.directory-empty {
-  margin: 0;
-  padding: 10px 0;
 }
 
 .code-chip {

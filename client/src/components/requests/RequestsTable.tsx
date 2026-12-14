@@ -3,9 +3,11 @@ import { RequestItem, RequestStatus } from '../../types';
 import { StatusBadge } from '../ui/StatusBadge';
 import { StatusActions } from '../ui/StatusActions';
 import { SortHeader } from '../ui/SortHeader';
+import { EmptyState } from '../ui/EmptyState';
 import { getNextStatuses, getStatusActions } from '../../config/statusMachine';
 import type { StatusAction } from '../../config/statusMachine';
 import { displayPerson } from '../../utils/people';
+import { formatDateTime } from '../../utils/dates';
 import type { SortDir } from '../../hooks/useTableControls';
 
 interface Props {
@@ -16,6 +18,8 @@ interface Props {
   sortKey?: string | null;
   sortDir?: SortDir;
   onSort?: (key: string) => void;
+  hasActiveFilters?: boolean;
+  onResetFilters?: () => void;
 }
 
 export const RequestsTable: React.FC<Props> = ({
@@ -26,6 +30,8 @@ export const RequestsTable: React.FC<Props> = ({
   sortKey,
   sortDir,
   onSort,
+  hasActiveFilters = false,
+  onResetFilters,
 }) => {
   const getActions = (request: RequestItem): StatusAction[] => {
     if (canManage) return getStatusActions('request', request.status);
@@ -46,7 +52,7 @@ export const RequestsTable: React.FC<Props> = ({
       <table className="data-table">
         <thead>
           <tr>
-            <SortHeader label="№" sortKey="id" activeKey={sortKey} dir={sortDir} onSort={onSort} />
+            <SortHeader label="№" sortKey="id" activeKey={sortKey} dir={sortDir} onSort={onSort} className="cell-num" />
             <SortHeader label="Дата" sortKey="createdAt" activeKey={sortKey} dir={sortDir} onSort={onSort} />
             <SortHeader label="Тип" sortKey="type" activeKey={sortKey} dir={sortDir} onSort={onSort} />
             <SortHeader label="Тема" sortKey="title" activeKey={sortKey} dir={sortDir} onSort={onSort} />
@@ -59,14 +65,24 @@ export const RequestsTable: React.FC<Props> = ({
         </thead>
         <tbody>
           {requests.length === 0 ? (
-            <tr>
-              <td colSpan={9} align="center">Заявок не найдено</td>
+            <tr className="empty-row">
+              <td colSpan={9} className="empty-cell">
+                <EmptyState
+                  title={hasActiveFilters ? 'Заявок не найдено' : 'Заявок пока нет'}
+                  hint={
+                    hasActiveFilters
+                      ? 'Измените запрос или сбросьте фильтры.'
+                      : 'Новые заявки появятся здесь после создания.'
+                  }
+                  onReset={hasActiveFilters ? onResetFilters : undefined}
+                />
+              </td>
             </tr>
           ) : (
             requests.map((request) => (
               <tr key={request.id}>
-                <td className="cell-nowrap" data-label="№">{request.id}</td>
-                <td className="cell-nowrap" data-label="Дата">{(request.createdAt || '').slice(0, 16)}</td>
+                <td className="cell-nowrap cell-num" data-label="№">{request.id}</td>
+                <td className="cell-nowrap" data-label="Дата">{formatDateTime(request.createdAt)}</td>
                 <td data-label="Тип">{request.type}</td>
                 <td data-label="Тема"><b>{request.title}</b></td>
                 <td data-label="Оборудование">{request.invNumber ? `${request.invNumber} (${request.equipmentName})` : '—'}</td>

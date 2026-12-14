@@ -5,6 +5,7 @@ import { StatusBadge } from '../ui/StatusBadge';
 import { StatusActions } from '../ui/StatusActions';
 import { SortHeader } from '../ui/SortHeader';
 import { ListToolbar } from '../ui/ListToolbar';
+import { EmptyState } from '../ui/EmptyState';
 import { Pagination } from '../ui/Pagination';
 import { useForm } from '../../hooks/useForm';
 import { useTableControls } from '../../hooks/useTableControls';
@@ -17,6 +18,7 @@ import {
 } from '../../utils/validation';
 import { getStatusActions } from '../../config/statusMachine';
 import { displayPerson } from '../../utils/people';
+import { formatDate } from '../../utils/dates';
 import { AUDIT_STATUSES, toOptions } from '../../config/lists';
 
 interface AuditData {
@@ -184,7 +186,7 @@ export const AuditsCard: React.FC<Props> = ({
         <table className="data-table">
           <thead>
             <tr>
-              <SortHeader label="ID" sortKey="id" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
+              <SortHeader label="ID" sortKey="id" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} className="cell-num" />
               <SortHeader label="Дата" sortKey="auditDate" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
               <SortHeader label="Локация" sortKey="location" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
               <SortHeader label="Аудитор" sortKey="auditor" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
@@ -194,14 +196,24 @@ export const AuditsCard: React.FC<Props> = ({
           </thead>
           <tbody>
             {controls.items.length === 0 ? (
-              <tr>
-                <td colSpan={canManage ? 6 : 5} align="center">Актов инвентаризации не найдено</td>
+              <tr className="empty-row">
+                <td colSpan={canManage ? 6 : 5} className="empty-cell">
+                  <EmptyState
+                    title={controls.hasActiveFilters ? 'Актов инвентаризации не найдено' : 'Актов инвентаризации пока нет'}
+                    hint={
+                      controls.hasActiveFilters
+                        ? 'Измените запрос или сбросьте фильтры.'
+                        : 'Проведённые ревизии локаций появятся здесь.'
+                    }
+                    onReset={controls.hasActiveFilters ? controls.resetFilters : undefined}
+                  />
+                </td>
               </tr>
             ) : (
               controls.items.map((item) => (
                 <tr key={item.id}>
-                  <td className="cell-nowrap" data-label="ID">{item.id}</td>
-                  <td className="cell-nowrap" data-label="Дата">{item.auditDate}</td>
+                  <td className="cell-nowrap cell-num" data-label="ID">{item.id}</td>
+                  <td className="cell-nowrap" data-label="Дата">{formatDate(item.auditDate)}</td>
                   <td data-label="Локация">{item.locationName}</td>
                   <td data-label="Аудитор">{displayPerson(item.auditorName, item.auditor)}</td>
                   <td data-label="Статус"><StatusBadge status={item.status} /></td>

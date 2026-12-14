@@ -11,6 +11,7 @@ import { Pagination } from '../ui/Pagination';
 import { Loading } from '../ui/Loading';
 import { Modal } from '../ui/Modal';
 import { ErrorView } from '../layout/ErrorView';
+import { PageHeader } from '../ui/PageHeader';
 import { isManagerRole } from '../../utils/roles';
 import { useModalForm } from '../../hooks/useModalForm';
 import { EQUIPMENT_STATUSES, toOptions } from '../../config/lists';
@@ -133,7 +134,10 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
   if (loading) {
     return (
       <div className="tab-container">
-        <h2>Оборудование</h2>
+        <PageHeader
+          title="Оборудование"
+          description="Реестр техники: инвентарные номера, статусы, локации и стоимость."
+        />
         <Loading label="Загрузка реестра оборудования…" />
       </div>
     );
@@ -142,7 +146,10 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
   if (error) {
     return (
       <div className="tab-container">
-        <h2>Оборудование</h2>
+        <PageHeader
+          title="Оборудование"
+          description="Реестр техники: инвентарные номера, статусы, локации и стоимость."
+        />
         <ErrorView error={error} onRetry={reload} />
       </div>
     );
@@ -150,7 +157,11 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
 
   return (
     <div className="tab-container">
-      <h2>Оборудование</h2>
+      <PageHeader
+        title="Оборудование"
+        count={controls.filteredTotal}
+        description="Реестр техники: инвентарные номера, статусы, локации и стоимость."
+      />
 
       <ListToolbar
         search={controls.search}
@@ -198,6 +209,8 @@ export const EquipmentTab: React.FC<{ user: User }> = ({ user }) => {
         sortKey={controls.sortKey}
         sortDir={controls.sortDir}
         onSort={controls.toggleSort}
+        hasActiveFilters={controls.hasActiveFilters}
+        onResetFilters={controls.resetFilters}
       />
 
       <Pagination

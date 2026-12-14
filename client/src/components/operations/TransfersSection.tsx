@@ -5,6 +5,7 @@ import { StatusBadge } from '../ui/StatusBadge';
 import { StatusActions } from '../ui/StatusActions';
 import { SortHeader } from '../ui/SortHeader';
 import { ListToolbar } from '../ui/ListToolbar';
+import { EmptyState } from '../ui/EmptyState';
 import { Pagination } from '../ui/Pagination';
 import { Modal } from '../ui/Modal';
 import { useForm } from '../../hooks/useForm';
@@ -18,6 +19,7 @@ import {
 } from '../../utils/validation';
 import { getStatusActions } from '../../config/statusMachine';
 import { displayPerson } from '../../utils/people';
+import { formatDate } from '../../utils/dates';
 import { TRANSFER_STATUSES, toOptions } from '../../config/lists';
 
 interface Props {
@@ -218,7 +220,7 @@ export const TransfersSection: React.FC<Props> = ({
         <table className="data-table">
           <thead>
             <tr>
-              <SortHeader label="ID" sortKey="id" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
+              <SortHeader label="ID" sortKey="id" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} className="cell-num" />
               <SortHeader label="Дата" sortKey="transferDate" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
               <SortHeader label="Оборудование" sortKey="equipment" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
               <SortHeader label="Откуда" sortKey="from" activeKey={controls.sortKey} dir={controls.sortDir} onSort={controls.toggleSort} />
@@ -230,14 +232,24 @@ export const TransfersSection: React.FC<Props> = ({
           </thead>
           <tbody>
             {controls.items.length === 0 ? (
-              <tr>
-                <td colSpan={canManage ? 8 : 7} align="center">Перемещений не найдено</td>
+              <tr className="empty-row">
+                <td colSpan={canManage ? 8 : 7} className="empty-cell">
+                  <EmptyState
+                    title={controls.hasActiveFilters ? 'Перемещений не найдено' : 'Перемещений пока нет'}
+                    hint={
+                      controls.hasActiveFilters
+                        ? 'Измените запрос или сбросьте фильтры.'
+                        : 'Оформите первое перемещение оборудования между локациями.'
+                    }
+                    onReset={controls.hasActiveFilters ? controls.resetFilters : undefined}
+                  />
+                </td>
               </tr>
             ) : (
               controls.items.map((item) => (
                 <tr key={item.id}>
-                  <td className="cell-nowrap" data-label="ID">TR-{item.id}</td>
-                  <td className="cell-nowrap" data-label="Дата">{item.transferDate}</td>
+                  <td className="cell-nowrap cell-num" data-label="ID">TR-{item.id}</td>
+                  <td className="cell-nowrap" data-label="Дата">{formatDate(item.transferDate)}</td>
                   <td data-label="Оборудование">{item.invNumber} ({item.equipmentName})</td>
                   <td data-label="Откуда">{item.fromLocationName || 'Склад'}</td>
                   <td data-label="Куда"><b>{item.toLocationName}</b></td>

@@ -5,6 +5,7 @@ import { useAlert } from '../../context/AlertContext';
 import { AuditsCard } from './AuditsCard';
 import { Loading } from '../ui/Loading';
 import { ErrorView } from '../layout/ErrorView';
+import { PageHeader } from '../ui/PageHeader';
 import { isManagerRole } from '../../utils/roles';
 
 export const AuditsTab: React.FC<{ user: User }> = ({ user }) => {
@@ -38,7 +39,10 @@ export const AuditsTab: React.FC<{ user: User }> = ({ user }) => {
   if (loading) {
     return (
       <div className="tab-container">
-        <h2>Инвентаризация</h2>
+        <PageHeader
+          title="Инвентаризация"
+          description="Акты сверки фактического наличия оборудования."
+        />
         <Loading label="Загрузка актов инвентаризации…" />
       </div>
     );
@@ -47,7 +51,10 @@ export const AuditsTab: React.FC<{ user: User }> = ({ user }) => {
   if (error) {
     return (
       <div className="tab-container">
-        <h2>Инвентаризация</h2>
+        <PageHeader
+          title="Инвентаризация"
+          description="Акты сверки фактического наличия оборудования."
+        />
         <ErrorView error={error} onRetry={reload} />
       </div>
     );
@@ -55,7 +62,11 @@ export const AuditsTab: React.FC<{ user: User }> = ({ user }) => {
 
   return (
     <div className="tab-container">
-      <h2>Инвентаризация</h2>
+      <PageHeader
+        title="Инвентаризация"
+        count={audits.length}
+        description="Акты сверки фактического наличия оборудования."
+      />
       <AuditsCard
         items={audits}
         locations={locations}

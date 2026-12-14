@@ -5,6 +5,7 @@ import { useAlert } from '../../context/AlertContext';
 import { useForm } from '../../hooks/useForm';
 import { FormField } from '../ui/FormField';
 import { PasswordInput } from '../ui/PasswordInput';
+import { PageHeader } from '../ui/PageHeader';
 import {
   collect,
   personError,
@@ -99,7 +100,7 @@ export const ProfileTab: React.FC<Props> = ({ user, onUserUpdated }) => {
 
   return (
     <div className="tab-container">
-      <h2>Профиль</h2>
+      <PageHeader title="Профиль" description="Личные данные и пароль учётной записи." />
 
       <div className="profile-grid">
         <section className="card">

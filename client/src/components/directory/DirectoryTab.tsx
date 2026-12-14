@@ -9,6 +9,7 @@ import { CategoriesCard } from './CategoriesCard';
 import { SuppliersCard } from './SuppliersCard';
 import { Loading } from '../ui/Loading';
 import { ErrorView } from '../layout/ErrorView';
+import { PageHeader } from '../ui/PageHeader';
 import { isManagerRole } from '../../utils/roles';
 
 export const DirectoryTab: React.FC<{ user: User }> = ({ user }) => {
@@ -75,7 +76,10 @@ export const DirectoryTab: React.FC<{ user: User }> = ({ user }) => {
   if (loading) {
     return (
       <div className="tab-container">
-        <h2>Справочники</h2>
+        <PageHeader
+          title="Справочники"
+          description="Подразделения, локации, категории и поставщики."
+        />
         <Loading label="Загрузка справочников…" />
       </div>
     );
@@ -84,7 +88,10 @@ export const DirectoryTab: React.FC<{ user: User }> = ({ user }) => {
   if (error) {
     return (
       <div className="tab-container">
-        <h2>Справочники</h2>
+        <PageHeader
+          title="Справочники"
+          description="Подразделения, локации, категории и поставщики."
+        />
         <ErrorView error={error} onRetry={reload} />
       </div>
     );
@@ -92,7 +99,10 @@ export const DirectoryTab: React.FC<{ user: User }> = ({ user }) => {
 
   return (
     <div className="tab-container">
-      <h2>Справочники</h2>
+      <PageHeader
+        title="Справочники"
+        description="Подразделения, локации, категории и поставщики."
+      />
 
       <div className="grid-3">
         <DepartmentsCard

@@ -10,6 +10,7 @@ import { Pagination } from '../ui/Pagination';
 import { Loading } from '../ui/Loading';
 import { Modal } from '../ui/Modal';
 import { ErrorView } from '../layout/ErrorView';
+import { PageHeader } from '../ui/PageHeader';
 import { isManagerRole } from '../../utils/roles';
 import { useModalForm } from '../../hooks/useModalForm';
 import { displayPerson } from '../../utils/people';
@@ -103,7 +104,10 @@ export const RequestsTab: React.FC<{ user: User }> = ({ user }) => {
   if (loading) {
     return (
       <div className="tab-container">
-        <h2>Заявки</h2>
+        <PageHeader
+          title="Заявки"
+          description="Заявки сотрудников на ремонт, перемещение и обслуживание."
+        />
         <Loading label="Загрузка заявок…" />
       </div>
     );
@@ -112,7 +116,10 @@ export const RequestsTab: React.FC<{ user: User }> = ({ user }) => {
   if (error) {
     return (
       <div className="tab-container">
-        <h2>Заявки</h2>
+        <PageHeader
+          title="Заявки"
+          description="Заявки сотрудников на ремонт, перемещение и обслуживание."
+        />
         <ErrorView error={error} onRetry={reload} />
       </div>
     );
@@ -120,7 +127,11 @@ export const RequestsTab: React.FC<{ user: User }> = ({ user }) => {
 
   return (
     <div className="tab-container">
-      <h2>Заявки</h2>
+      <PageHeader
+        title="Заявки"
+        count={controls.filteredTotal}
+        description="Заявки сотрудников на ремонт, перемещение и обслуживание."
+      />
 
       <ListToolbar
         search={controls.search}
@@ -166,6 +177,8 @@ export const RequestsTab: React.FC<{ user: User }> = ({ user }) => {
         sortKey={controls.sortKey}
         sortDir={controls.sortDir}
         onSort={controls.toggleSort}
+        hasActiveFilters={controls.hasActiveFilters}
+        onResetFilters={controls.resetFilters}
       />
 
       <Pagination

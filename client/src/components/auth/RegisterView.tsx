@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Boxes } from 'lucide-react';
 import { authApi } from '../../api';
 import { User } from '../../types';
 import { usePasswordStrength } from '../../hooks/usePasswordStrength';
@@ -8,6 +9,7 @@ import { PasswordInput } from '../ui/PasswordInput';
 import { SlideReveal } from '../ui/SlideReveal';
 import { ThemeSwitcher } from '../ui/ThemeSwitcher';
 import { personError, sanitizePerson } from '../../utils/validation';
+import { APP_NAME, APP_TAGLINE, APP_VERSION } from '../../config/appInfo';
 
 interface Props {
   onSuccess: (user: User) => void;
@@ -81,13 +83,24 @@ export const RegisterView: React.FC<Props> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="auth-wrap">
-      <div className="auth-box">
-        <div className="auth-head">
-          <h2>Регистрация</h2>
-          <ThemeSwitcher variant="surface" />
+    <div className="auth-page">
+      <aside className="auth-brand">
+        <span className="auth-brand-mark">
+          <Boxes size={22} aria-hidden="true" />
+        </span>
+        <div>
+          <p className="auth-brand-title">{APP_NAME}</p>
+          <p className="auth-brand-sub">{APP_TAGLINE}</p>
+          <p className="auth-brand-meta">версия {APP_VERSION}</p>
         </div>
-        {error && <div className="error-banner">{error}</div>}
+      </aside>
+
+      <main className="auth-panel">
+        <div className="auth-box">
+          <div className="auth-head">
+            <h2>Регистрация</h2>
+          </div>
+          {error && <div className="error-banner">{error}</div>}
         <form onSubmit={handleSubmit} noValidate>
           <FormField label="Логин:" error={errors.login}>
             <input
@@ -191,19 +204,23 @@ export const RegisterView: React.FC<Props> = ({ onSuccess }) => {
 
           <button
             type="submit"
-            className="primary"
-            style={{ width: '100%', marginTop: '10px' }}
+            className="primary auth-submit"
             disabled={passwordPending || submitting}
             aria-busy={passwordPending || submitting}
           >
             {submitting ? 'Регистрация…' : 'Зарегистрироваться'}
           </button>
         </form>
-        <div style={{ marginTop: 12 }}>
+        <div className="auth-alt">
           <Link to="/login" className="link-btn">
             Уже есть аккаунт? Войти
           </Link>
         </div>
+        </div>
+      </main>
+
+      <div className="auth-theme">
+        <ThemeSwitcher variant="surface" />
       </div>
     </div>
   );
