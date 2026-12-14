@@ -6,6 +6,34 @@
 
 ## Статус на 2026-12-14 (актуально)
 
+- **Этапы P1 (`961a426`), P2 (`41367c8`) и P3 (пп. 17–22) выполнены, проверены и отправлены в `origin/main`.** Подробности — ниже и в `plan.md`.
+- Что сделано в P3 (2026-12-14):
+  - Тени и тема (`theme.css`, `base.css`): в светлой теме `--bg` изменён на
+    `#f4f2fa`, `--surface` — `#ffffff`; в тёмной теме `--shadow-sm/md/lg` и
+    `--primary-shadow*` заменены на границы/внутреннюю подсветку; инпуты и
+    карточки синхронизированы в transition смены темы.
+  - Контраст (`theme.css`, `forms.css`, `lists.css`): `.password-strength-hint` и
+    `.pager-gap` переведены на `--ink-muted`; `--ink-faint` углублён до
+    `#78738f` (светлая) / `#87829e` (тёмная).
+  - Модалки (`base.css`): `.modal-form-actions` и `.modal-actions` сделаны
+    sticky внизу `.modal-body`, у `.modal-head` добавлен нижний разделитель.
+  - Главная (`HomeSkeleton.tsx`, `HomeTab.tsx`, `ui.css`, `home.css`): вместо
+    `<Loading />` при загрузке сводки рендерится skeleton-макет; добавлен тест
+    `HomeSkeleton.test.tsx`.
+  - Доп. полировка по осмотру в `browse`: в `RequestForm.tsx` добавлены лейблы
+    `FormField`, в `UsersTable.tsx` добавлен `—` для пустых действий, в
+    `AuditsCard.tsx` (`lists.css`) форма создания отделена от тулбара линией.
+  - Проверки после правок P3:
+    - `cd client && npx tsc --noEmit` — чисто;
+    - клиент (`CI=true npx react-scripts test --watchAll=false`) — 30 наборов /
+      132 теста, все зелёные (включая `HomeSkeleton.test.tsx`);
+    - сервер не менялся (72/72 с прогона P2);
+    - браузер (`browse`): проверены `/`, `/requests`, `/audits`, `/users`,
+      `/equipment` (светлая и тёмная темы, `ConfirmDialog`), `/directory`
+      (мобильная модалка 390×520 со скроллом и sticky footer, `scrollWidth === 390`).
+
+## Статус на 2026-12-14 (история P2)
+
 - **Этапы P1 (`961a426`) и P2 (`41367c8`) выполнены, проверены и отправлены в
   `origin/main`.** Подробности — ниже и в `plan.md`.
 - Что сделано в P2:

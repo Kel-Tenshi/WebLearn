@@ -164,10 +164,12 @@ export const UsersTable: React.FC<Props> = ({
                     {formatDate(user.createdAt)}
                   </td>
                   <td data-label="Действия">
-                    {editable && (
+                    {editable ? (
                       <button className="danger" onClick={() => onDelete(user.id)}>
                         Удалить
                       </button>
+                    ) : (
+                      <span className="muted">—</span>
                     )}
                   </td>
                 </tr>

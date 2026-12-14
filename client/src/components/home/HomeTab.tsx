@@ -13,8 +13,8 @@ import {
 } from 'lucide-react';
 import { User } from '../../types';
 import { useDashboard } from '../../hooks/useDashboard';
-import { Loading } from '../ui/Loading';
 import { ErrorView } from '../layout/ErrorView';
+import { HomeSkeleton } from './HomeSkeleton';
 import { AttentionList } from './AttentionList';
 import type { AttentionItem } from './AttentionList';
 import { KpiGrid } from './KpiGrid';
@@ -273,11 +273,7 @@ export const HomeTab: React.FC<{ user: User }> = ({ user }) => {
   }
 
   if (loading) {
-    return (
-      <div className="tab-container">
-        <Loading label="Загрузка сводки…" />
-      </div>
-    );
+    return <HomeSkeleton />;
   }
 
   if (error) {

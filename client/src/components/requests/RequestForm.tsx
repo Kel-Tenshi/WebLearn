@@ -89,16 +89,18 @@ export const RequestForm: React.FC<Props> = ({
   return (
     <form onSubmit={handleSubmit} className="modal-form" noValidate>
       <div className="form-row">
-        <select
-          value={values.type}
-          onChange={(e) => setValue('type', e.target.value as RequestType)}
-        >
-          {['Перемещение', 'Списание', 'Закупка', 'Ремонт'].map((type) => (
-            <option key={type}>{type}</option>
-          ))}
-        </select>
+        <FormField label="Тип">
+          <select
+            value={values.type}
+            onChange={(e) => setValue('type', e.target.value as RequestType)}
+          >
+            {['Перемещение', 'Списание', 'Закупка', 'Ремонт'].map((type) => (
+              <option key={type}>{type}</option>
+            ))}
+          </select>
+        </FormField>
 
-        <FormField error={errors.equipmentId}>
+        <FormField label="Оборудование" error={errors.equipmentId}>
           <select
             value={values.equipmentId}
             onChange={(e) => setValue('equipmentId', Number(e.target.value))}
@@ -112,18 +114,20 @@ export const RequestForm: React.FC<Props> = ({
           </select>
         </FormField>
 
-        <select
-          value={values.priority}
-          onChange={(e) => setValue('priority', e.target.value as RequestPriority)}
-        >
-          {['Низкий', 'Средний', 'Высокий', 'Критический'].map((priority) => (
-            <option key={priority}>{priority}</option>
-          ))}
-        </select>
+        <FormField label="Приоритет">
+          <select
+            value={values.priority}
+            onChange={(e) => setValue('priority', e.target.value as RequestPriority)}
+          >
+            {['Низкий', 'Средний', 'Высокий', 'Критический'].map((priority) => (
+              <option key={priority}>{priority}</option>
+            ))}
+          </select>
+        </FormField>
 
-        <FormField error={errors.title} className="field-grow">
+        <FormField label="Тема / основание *" error={errors.title} className="field-grow">
           <input
-            placeholder="Тема / основание *"
+            placeholder="Кратко опишите причину или задачу"
             value={values.title}
             maxLength={200}
             onChange={(e) => setValue('title', sanitizeFreeText(e.target.value))}
@@ -135,9 +139,9 @@ export const RequestForm: React.FC<Props> = ({
         </FormField>
 
         {canManage && (
-          <FormField error={errors.applicant}>
+          <FormField label="Заявитель" error={errors.applicant}>
             <input
-              placeholder="Заявитель (по умолчанию — вы)"
+              placeholder="По умолчанию — вы"
               value={values.applicant}
               maxLength={120}
               onChange={(e) => setValue('applicant', sanitizeServiceText(e.target.value))}

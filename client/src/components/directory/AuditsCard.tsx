@@ -120,7 +120,7 @@ export const AuditsCard: React.FC<Props> = ({
     <div className="card">
       <h3>Акты инвентаризации</h3>
       {canManage && (
-        <form onSubmit={handleSubmit} className="form-row" noValidate>
+        <form onSubmit={handleSubmit} className="form-row audits-create-form" noValidate>
           <FormField label="Локация" error={errors.locationId}>
             <select
               value={values.locationId}

@@ -8,6 +8,12 @@
   margin-bottom: 12px;
 }
 
+.audits-create-form {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
 .list-action {
   flex: 0 0 auto;
   margin-left: auto;
@@ -260,7 +266,7 @@
 
 .pager-gap {
   padding: 0 4px;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
 }
 
 .page-size {
