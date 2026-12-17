@@ -28,6 +28,7 @@ describe('Data hooks and useModalForm', () => {
     mockConfirm.mockReset();
   });
 
+  // Хуки оборудования, заявок и операций загружают данные и выставляют error при сбое.
   test('useEquipment, useRequests, useMaintenance, useTransfers, useOrders загружают данные и ошибки', async () => {
     jest.spyOn(equipmentApi, 'getAll').mockResolvedValue([{ id: 1, name: 'Станок' }] as any);
     jest.spyOn(directoryApi, 'getCategories').mockResolvedValue([{ id: 2, name: 'Станки' }] as any);
@@ -63,6 +64,7 @@ describe('Data hooks and useModalForm', () => {
     expect(eq.result.current.error).toBeInstanceOf(Error);
   });
 
+  // Хуки справочников, инвентаризаций, пользователей и сводки загружают данные и ловят ошибки.
   test('useDirectory, useAudits, useUsers, useDashboard загружают данные и обрабатывают ошибки', async () => {
     jest.spyOn(directoryApi, 'getDepartments').mockResolvedValue([{ id: 1 }] as any);
     jest.spyOn(directoryApi, 'getLocations').mockResolvedValue([{ id: 2 }] as any);
@@ -111,6 +113,7 @@ describe('Data hooks and useModalForm', () => {
     expect(dash.result.current.error).toBeInstanceOf(Error);
   });
 
+  // useModalForm при грязной форме спрашивает подтверждение, а чистую закрывает сразу.
   test('useModalForm запрашивает подтверждение при наличии несохранённых изменений', async () => {
     const { result } = renderHook(() => useModalForm());
 

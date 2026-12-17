@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
 import { PasswordInput } from '../../../components/ui/PasswordInput';
 
 describe('UI controls', () => {
+  // Pagination показывает диапазон, многоточия и вызывает смену страницы и размера.
   test('Pagination рендерит страницы с разрывами и меняет размер/страницу', async () => {
     const onPageChange = jest.fn();
     const onPageSizeChange = jest.fn();
@@ -57,6 +58,7 @@ describe('UI controls', () => {
     expect(onPageSizeChange).toHaveBeenCalledWith(25);
   });
 
+  // ListToolbar передаёт поиск, фильтр, сброс и рендерит кнопку добавления.
   test('ListToolbar управляет поиском, фильтрами и сбросом', async () => {
     const onSearchChange = jest.fn();
     const onFilterChange = jest.fn();
@@ -93,6 +95,7 @@ describe('UI controls', () => {
     expect(screen.getByRole('button', { name: 'Добавить' })).toBeInTheDocument();
   });
 
+  // SortHeader переключает сортировку кликом и клавиатурой, выставляя aria-sort.
   test('SortHeader поддерживает клик и клавиатуру', async () => {
     const onSort = jest.fn();
     render(
@@ -119,6 +122,7 @@ describe('UI controls', () => {
     expect(screen.getByText('Без сортировки').closest('th')).not.toHaveAttribute('aria-sort');
   });
 
+  // ConfirmDialog вызывает onConfirm/onCancel, PasswordInput переключает видимость пароля.
   test('ConfirmDialog и PasswordInput реагируют на действия пользователя', async () => {
     const onConfirm = jest.fn();
     const onCancel = jest.fn();

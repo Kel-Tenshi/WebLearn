@@ -60,6 +60,7 @@ describe('DirectoryTab', () => {
     useDirectory.mockReset();
   });
 
+  // На странице справочников рендерятся все четыре карточки.
   test('показывает все четыре справочника', () => {
     mockDirectory();
     render(<DirectoryTab user={manager} />);
@@ -70,6 +71,7 @@ describe('DirectoryTab', () => {
     expect(screen.getByRole('heading', { name: 'Поставщики' })).toBeInTheDocument();
   });
 
+  // Создание подразделения вызывает API с полями формы и перезагружает список.
   test('создание подразделения вызывает API и перезагрузку', async () => {
     const { createDepartment, reload } = mockDirectory();
     render(<DirectoryTab user={manager} />);
@@ -97,6 +99,7 @@ describe('DirectoryTab', () => {
     });
   });
 
+  // Сотруднику без прав не показываются кнопки добавления.
   test('сотрудник не видит форм добавления', () => {
     mockDirectory();
     render(<DirectoryTab user={{ ...manager, role: 'employee' }} />);

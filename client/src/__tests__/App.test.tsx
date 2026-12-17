@@ -22,6 +22,7 @@ jest.mock('../api', () => {
 });
 
 describe('App', () => {
+  // Без активной сессии после проверки /user/me рендерится экран входа.
   test('показывает экран входа для неавторизованного пользователя', async () => {
     (userApi.getMe as jest.Mock).mockRejectedValue(new ApiError(401, 'Не авторизован'));
 
@@ -35,6 +36,7 @@ describe('App', () => {
     expect(await screen.findByText('Авторизация')).toBeInTheDocument();
   });
 
+  // Сбой проверки сессии показывает экран ошибки.
   test('показывает ошибку, если сессию не удалось проверить', async () => {
     (userApi.getMe as jest.Mock).mockRejectedValue(new ApiError(500, 'Сервер упал'));
 
@@ -47,6 +49,7 @@ describe('App', () => {
     expect(await screen.findByText('Ошибка сервера')).toBeInTheDocument();
   });
 
+  // При mustChangePassword показывается экран смены пароля вместо навигации.
   test('для временного пароля показывает экран смены пароля вместо навигации', async () => {
     (userApi.getMe as jest.Mock).mockResolvedValue({
       id: 1,
@@ -67,6 +70,7 @@ describe('App', () => {
     expect(screen.queryByText('Авторизация')).not.toBeInTheDocument();
   });
 
+  // Сотруднику закрыт /users (403), выход и auth:expired сбрасывают сессию.
   test('сотрудник получает 403 в /users, выход и auth:expired сбрасывают сессию', async () => {
     (userApi.getMe as jest.Mock).mockResolvedValue({
       id: 4,
@@ -89,6 +93,7 @@ describe('App', () => {
     expect(await screen.findByText('Авторизация')).toBeInTheDocument();
   });
 
+  // Событие auth:expired сбрасывает сессию и возвращает на экран входа.
   test('событие auth:expired возвращает на экран входа', async () => {
     (userApi.getMe as jest.Mock).mockResolvedValue({
       id: 1,

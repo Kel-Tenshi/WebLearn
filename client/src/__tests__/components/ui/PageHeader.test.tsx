@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { PageHeader } from '../../../components/ui/PageHeader';
 
 describe('PageHeader', () => {
+  // PageHeader рендерит заголовок h2, счётчик и описание.
   test('показывает название, счётчик и описание', () => {
     render(
       <PageHeader
@@ -19,6 +20,7 @@ describe('PageHeader', () => {
     );
   });
 
+  // Без count и description эти элементы не рендерятся.
   test('без счётчика и описания рендерит только заголовок', () => {
     const { container } = render(<PageHeader title="Профиль" />);
 
@@ -26,6 +28,7 @@ describe('PageHeader', () => {
     expect(container.querySelector('.page-header-desc')).toBeNull();
   });
 
+  // Счётчик 0 отображается как валидное значение.
   test('счётчик 0 показывается (пустая выборка после фильтров)', () => {
     render(<PageHeader title="Заявки" count={0} />);
 

@@ -23,6 +23,7 @@ describe('Layout error and fallback views', () => {
     mockNavigate.mockReset();
   });
 
+  // ErrorBoundary перехватывает ошибку рендера и показывает ErrorView 500 с повтором.
   test('ErrorBoundary ловит ошибку дочернего компонента и показывает 500', () => {
     const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     render(
@@ -39,6 +40,7 @@ describe('Layout error and fallback views', () => {
     errSpy.mockRestore();
   });
 
+  // ErrorView отображает разные коды и кнопки повтора, входа, назад и на главную.
   test('ErrorView рендерит разные статусы и навигационные кнопки', async () => {
     const onRetry = jest.fn();
     const { rerender } = render(
@@ -65,6 +67,7 @@ describe('Layout error and fallback views', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/');
   });
 
+  // NotFoundView показывает 404 и ссылки, доступные по роли пользователя.
   test('NotFoundView показывает ссылки по роли пользователя', () => {
     const employee: User = { id: 2, login: 'emp', role: 'employee' };
     const { rerender } = render(

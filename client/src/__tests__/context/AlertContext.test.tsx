@@ -25,6 +25,7 @@ describe('AlertContext', () => {
     jest.useRealTimers();
   });
 
+  // Тосты разных типов показываются, закрываются по таймеру и клику.
   test('показывает уведомления разных типов и закрывает по таймеру и клику', () => {
     render(
       <AlertProvider>
@@ -52,6 +53,7 @@ describe('AlertContext', () => {
     expect(screen.queryByText('Просто инфо')).not.toBeInTheDocument();
   });
 
+  // showApiError выбирает тон и заголовок для сетевой, серверной, клиентской и пустой ошибки.
   test('showApiError выбирает правильный тип для 0, 5xx, 4xx и пустой ошибки', () => {
     render(
       <AlertProvider>

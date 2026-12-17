@@ -18,6 +18,7 @@ after(async () => {
   await server.close();
 });
 
+// Сотрудник видит только свои заявки, менеджер — все; в списке есть invNumber.
 test('заявки: сотрудник видит только свои, менеджер — все', async () => {
   const own = await employee.client.get('/api/requests');
   assert.equal(own.status, 200);
@@ -33,6 +34,7 @@ test('заявки: сотрудник видит только свои, мен�
   assert.equal(all.data.length, 3);
 });
 
+// Создание заявки валидирует тип, тему и приоритет.
 test('заявки: валидация создания', async () => {
   const badType = await employee.client.post('/api/requests', {
     type: 'Неизвестно',
@@ -54,6 +56,7 @@ test('заявки: валидация создания', async () => {
   assert.equal(badPriority.status, 400);
 });
 
+// Автор заявки всегда текущий сотрудник, начальный статус — «На согласовании».
 test('заявки: автор всегда текущий сотрудник', async () => {
   const created = await employee.client.post('/api/requests', {
     type: 'Ремонт',
@@ -68,6 +71,7 @@ test('заявки: автор всегда текущий сотрудник', 
   assert.equal(created.data.status, 'На согласовании');
 });
 
+// Менеджер может создать заявку на другого сотрудника и видит его ФИО.
 test('заявки: менеджер может указать заявителя и получает ФИО', async () => {
   const created = await manager.client.post('/api/requests', {
     type: 'Закупка',
@@ -83,6 +87,7 @@ test('заявки: менеджер может указать заявител�
   assert.equal(saved.applicantName, 'Петров Алексей Сергеевич');
 });
 
+// Сотрудник может отменить свою заявку, чужую — нельзя (403).
 test('заявки: сотрудник может отменить только свою', async () => {
   const created = await employee.client.post('/api/requests', {
     type: 'Перемещение',
@@ -100,6 +105,7 @@ test('заявки: сотрудник может отменить только 
   assert.equal(foreign.status, 403);
 });
 
+// Сотрудник не может одобрять заявки (403).
 test('заявки: сотрудник не может одобрять', async () => {
   const created = await employee.client.post('/api/requests', {
     type: 'Ремонт',
@@ -114,6 +120,7 @@ test('заявки: сотрудник не может одобрять', async 
   assert.match(approved.data.message, /только отменить/);
 });
 
+// Менеджер проходит статусы по графу, обратный переход отклоняется (409).
 test('заявки: менеджер проходит по графу статусов', async () => {
   const created = await employee.client.post('/api/requests', {
     type: 'Ремонт',

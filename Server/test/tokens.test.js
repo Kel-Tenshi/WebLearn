@@ -16,6 +16,7 @@ after(async () => {
   await server.close();
 });
 
+// Смена роли действует сразу: access-token теряет/получает права без перелогина.
 test('смена роли действует сразу, без ожидания истечения access-token', async () => {
   const registration = createClient(baseUrl);
   const registered = await registration.post('/user/register', {
@@ -49,6 +50,7 @@ test('смена роли действует сразу, без ожидания
   assert.equal(me.data.role, 'manager');
 });
 
+// Удаление пользователя сразу отзывает его access-token (401).
 test('удаление пользователя сразу отзывает его access-token', async () => {
   const registration = createClient(baseUrl);
   const registered = await registration.post('/user/register', {

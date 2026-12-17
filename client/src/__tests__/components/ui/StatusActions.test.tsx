@@ -11,6 +11,7 @@ const threeActions: StatusAction[] = [
 ];
 
 describe('StatusActions', () => {
+  // При пустом списке действий выводится «—» (или ничего при hideEmpty).
   test('при пустом списке выводит «—», если hideEmpty не задан', () => {
     const { rerender } = render(<StatusActions actions={[]} onChange={jest.fn()} />);
     expect(screen.getByText('—')).toBeInTheDocument();
@@ -19,6 +20,7 @@ describe('StatusActions', () => {
     expect(screen.queryByText('—')).not.toBeInTheDocument();
   });
 
+  // До двух действий выводятся обычными кнопками без меню.
   test('до 2 действий выводятся кнопками в ряд', async () => {
     const onChange = jest.fn();
     render(<StatusActions actions={threeActions.slice(0, 2)} onChange={onChange} />);
@@ -31,6 +33,7 @@ describe('StatusActions', () => {
     expect(onChange).toHaveBeenCalledWith('Отклонено');
   });
 
+  // При трёх и более действиях основное остаётся кнопкой, остальные — в меню «…», закрываемом по Esc.
   test('при 3+ действиях показывает основную кнопку и меню «…», закрываемое по Esc', async () => {
     const onChange = jest.fn();
     render(<StatusActions actions={threeActions} onChange={onChange} />);

@@ -15,6 +15,7 @@ after(async () => {
   await server.close();
 });
 
+// При ROOT_PASSWORD root входит без флага mustChangePassword и имеет доступ к API.
 test('root из ROOT_PASSWORD входит без принудительной смены', async () => {
   const client = createClient(baseUrl);
   const login = await client.login('root', 'root123');
@@ -30,6 +31,7 @@ test('root из ROOT_PASSWORD входит без принудительной �
   assert.equal(equipment.status, 200);
 });
 
+// Сгенерированный временный пароль ставит флаг, блокирует API (403) и снимается после смены пароля.
 test('временный пароль: флаг блокирует API, смена пароля снимает флаг', async () => {
   const db = getDb();
   await db.run('UPDATE users SET mustChangePassword = 1 WHERE login = ?', 'root');
@@ -72,6 +74,7 @@ test('временный пароль: флаг блокирует API, смен
   assert.equal(allowed.status, 200);
 });
 
+// reset-db с ROOT_PASSWORD пересоздаёт root без флага и отзывает старый пароль.
 test('reset-db пересоздаёт root с паролем из ROOT_PASSWORD и без флага', async () => {
   const client = createClient(baseUrl);
   assert.equal((await client.login('root', 'root-new-123')).status, 200);
@@ -89,6 +92,7 @@ test('reset-db пересоздаёт root с паролем из ROOT_PASSWORD 
   assert.equal(freshLogin.data.user.mustChangePassword, false);
 });
 
+// reset-db без ROOT_PASSWORD генерирует новый пароль, ставит флаг и хранит hash.
 test('reset-db без ROOT_PASSWORD генерирует пароль и ставит флаг', async () => {
   const client = createClient(baseUrl);
   assert.equal((await client.login('root', 'root123')).status, 200);

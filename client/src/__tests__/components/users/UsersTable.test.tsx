@@ -40,6 +40,7 @@ const users: User[] = [
 ];
 
 describe('UsersTable', () => {
+  // Таблица показывает подразделение, дату и бейдж роли; root защищён от изменений.
   test('показывает подразделение, дату и роль бейджем; root защищён', () => {
     render(
       <UsersTable
@@ -62,6 +63,7 @@ describe('UsersTable', () => {
     expect(within(adminRow).getByRole('button', { name: 'Удалить' })).toBeInTheDocument();
   });
 
+  // admin не может назначать администраторов и трогать admin/root.
   test('admin не может назначать администраторов и трогать admin/root', async () => {
     render(
       <UsersTable
@@ -83,6 +85,7 @@ describe('UsersTable', () => {
     expect(screen.queryByRole('option', { name: 'Администратор' })).not.toBeInTheDocument();
   });
 
+  // Смена роли через кнопку «Изменить» и подтверждение передаёт id и новую роль.
   test('смена роли по кнопке «Изменить» и подтверждению передаёт id и новую роль', async () => {
     const onRoleChange = jest.fn();
     render(
@@ -101,6 +104,7 @@ describe('UsersTable', () => {
     expect(onRoleChange).toHaveBeenCalledWith(4, 'manager');
   });
 
+  // Кнопка удаления передаёт id пользователя в onDelete.
   test('удаление передаёт id', async () => {
     const onDelete = jest.fn();
     render(

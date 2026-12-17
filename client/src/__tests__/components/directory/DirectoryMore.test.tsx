@@ -29,6 +29,7 @@ describe('DirectoryTab, CategoriesCard, SuppliersCard, AuditsTab and AuditsCard'
     mockConfirm.mockReset();
   });
 
+  // DirectoryTab: CRUD категорий и поставщиков через API, перезагрузка и подтверждение удаления.
   test('DirectoryTab управляет категориями и поставщиками', async () => {
     jest.spyOn(directoryApi, 'getDepartments').mockResolvedValue([]);
     jest.spyOn(directoryApi, 'getLocations').mockResolvedValue([]);
@@ -91,6 +92,7 @@ describe('DirectoryTab, CategoriesCard, SuppliersCard, AuditsTab and AuditsCard'
     await waitFor(() => expect(deleteSup).toHaveBeenCalledWith(2));
   });
 
+  // AuditsTab: создание акта инвентаризации и смена его статуса через API.
   test('AuditsTab создаёт акт инвентаризации и меняет статус', async () => {
     jest.spyOn(directoryApi, 'getLocations').mockResolvedValue([{ id: 1, name: 'Склад', building: 'А', room: '101' }]);
     jest.spyOn(directoryApi, 'getAudits').mockResolvedValue([

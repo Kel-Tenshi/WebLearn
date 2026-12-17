@@ -31,6 +31,7 @@ function renderNavbar(user: User) {
 }
 
 describe('Navbar', () => {
+  // В профиле показываются ФИО и русская подпись роли вместо логина.
   test('показывает ФИО и роль вместо логина', () => {
     renderNavbar(rootUser);
 
@@ -40,6 +41,7 @@ describe('Navbar', () => {
     expect(profile).not.toHaveTextContent(/\(root\)/);
   });
 
+  // Вкладка «Пользователи» доступна admin/root и скрыта для сотрудника.
   test('раздел «Пользователи» виден admin и root, но не сотруднику', () => {
     const { unmount } = renderNavbar(rootUser);
     expect(screen.getByRole('button', { name: 'Пользователи' })).toBeInTheDocument();
@@ -49,6 +51,7 @@ describe('Navbar', () => {
     expect(screen.queryByRole('button', { name: 'Пользователи' })).not.toBeInTheDocument();
   });
 
+  // Кнопка выхода вызывает переданный обработчик.
   test('выход вызывает обработчик', async () => {
     const { onLogout } = renderNavbar(employeeUser);
 
@@ -56,6 +59,7 @@ describe('Navbar', () => {
     expect(onLogout).toHaveBeenCalledTimes(1);
   });
 
+  // Активная вкладка получает класс active по текущему маршруту.
   test('активный раздел подсвечен', () => {
     render(
       <MemoryRouter initialEntries={['/equipment']}>
@@ -67,6 +71,7 @@ describe('Navbar', () => {
     expect(screen.getByRole('button', { name: 'Главная' })).not.toHaveClass('active');
   });
 
+  // Гамбургер открывает/закрывает меню и синхронизирует aria-expanded и класс topbar.
   test('гамбургер открывает и закрывает меню, сообщая состояние в aria-expanded', async () => {
     renderNavbar(employeeUser);
 
@@ -89,6 +94,7 @@ describe('Navbar', () => {
     );
   });
 
+  // Переход по вкладке закрывает мобильное меню.
   test('меню закрывается после перехода по вкладке', async () => {
     renderNavbar(employeeUser);
 
@@ -101,6 +107,7 @@ describe('Navbar', () => {
     );
   });
 
+  // Клавиша Esc закрывает открытое меню.
   test('Esc закрывает открытое меню', async () => {
     renderNavbar(employeeUser);
 
@@ -118,6 +125,7 @@ describe('Navbar', () => {
     );
   });
 
+  // Клик по бэкдропу закрывает открытое меню.
   test('клик по бэкдропу закрывает открытое меню', async () => {
     renderNavbar(employeeUser);
 

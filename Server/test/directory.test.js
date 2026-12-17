@@ -16,6 +16,7 @@ after(async () => {
   await server.close();
 });
 
+// В демо-БД есть справочники (3 подразделения, 4 локации, 4 категории, 2 поставщика) с join-полями.
 test('справочники: демо-данные на месте', async () => {
   const departments = await manager.client.get('/api/directory/departments');
   assert.equal(departments.status, 200);
@@ -32,6 +33,7 @@ test('справочники: демо-данные на месте', async () =
   assert.equal(suppliers.data.length, 2);
 });
 
+// Подразделение создаётся, дубликаты по коду и названию возвращают 409.
 test('подразделения: создание и дубликаты', async () => {
   const created = await manager.client.post('/api/directory/departments', {
     name: 'Отдел тестирования',
@@ -55,6 +57,7 @@ test('подразделения: создание и дубликаты', async
   assert.match(sameName.data.message, /названием/);
 });
 
+// Локация без здания отклоняется (400), созданная привязывается к подразделению.
 test('локации: валидация и создание', async () => {
   const noBuilding = await manager.client.post('/api/directory/locations', {
     name: 'Без здания',
@@ -74,6 +77,7 @@ test('локации: валидация и создание', async () => {
   assert.equal(saved.departmentName, 'Производственный цех №1');
 });
 
+// Категория создаётся, дубликат кода — 409.
 test('категории: дубликат кода', async () => {
   const created = await manager.client.post('/api/directory/categories', {
     name: 'Тестовая категория',
@@ -89,6 +93,7 @@ test('категории: дубликат кода', async () => {
   assert.equal(duplicate.status, 409);
 });
 
+// Поставщик создаётся с контактным лицом, дубликат ИНН — 409.
 test('поставщики: создание и дубликат ИНН', async () => {
   const created = await manager.client.post('/api/directory/suppliers', {
     name: 'ООО Тестовый Поставщик',
@@ -108,6 +113,7 @@ test('поставщики: создание и дубликат ИНН', async 
   assert.match(duplicate.data.message, /ИНН/);
 });
 
+// Инвентаризация: аудитор по умолчанию — текущий логин с ФИО, статусы проверяются.
 test('инвентаризация: создание, ФИО аудитора и статусы', async () => {
   const noLocation = await manager.client.post('/api/directory/audits', {});
   assert.equal(noLocation.status, 400);

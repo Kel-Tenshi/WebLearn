@@ -18,6 +18,7 @@ after(async () => {
   await server.close();
 });
 
+// Журнал ТО отдаёт записи с ФИО исполнителя (для внешних — null).
 test('ТО: журнал и подстановка ФИО исполнителя', async () => {
   const list = await manager.client.get('/api/operations/maintenance');
   assert.equal(list.status, 200);
@@ -27,6 +28,7 @@ test('ТО: журнал и подстановка ФИО исполнителя
   assert.equal(external.performerName, null);
 });
 
+// ТО создаётся в «Запланировано», старт переводит оборудование в ремонт, завершение возвращает в работу.
 test('ТО: создание, валидация и влияние на статус оборудования', async () => {
   const noEquipment = await manager.client.post('/api/operations/maintenance', {
     maintenanceType: 'Плановое ТО',
@@ -79,6 +81,7 @@ test('ТО: создание, валидация и влияние на стат
   assert.equal(invalid.status, 409);
 });
 
+// Сотрудник не может создавать запись ТО (403).
 test('ТО: сотрудник не может создавать записи', async () => {
   const response = await employee.client.post('/api/operations/maintenance', {
     equipmentId: 1,
@@ -87,6 +90,7 @@ test('ТО: сотрудник не может создавать записи',
   assert.equal(response.status, 403);
 });
 
+// Журнал перемещений подставляет ФИО оформившего для admin и manager.
 test('перемещения: журнал и подстановка ФИО оформившего', async () => {
   const list = await manager.client.get('/api/operations/transfers');
   assert.equal(list.status, 200);
@@ -99,6 +103,7 @@ test('перемещения: журнал и подстановка ФИО оф
   assert.equal(byManager.transferredByName, 'Иванов Иван Иванович');
 });
 
+// Перемещение создаётся в «В пути», при «Принято» меняет локацию оборудования, повтор запрещён.
 test('перемещения: создание и принятие меняет локацию оборудования', async () => {
   const noFields = await manager.client.post('/api/operations/transfers', {});
   assert.equal(noFields.status, 400);
@@ -138,6 +143,7 @@ test('перемещения: создание и принятие меняет 
   assert.equal(again.status, 409);
 });
 
+// Журнал заказов подставляет ФИО создателя.
 test('заказы: журнал и подстановка ФИО создателя', async () => {
   const list = await manager.client.get('/api/operations/orders');
   assert.equal(list.status, 200);
@@ -150,6 +156,7 @@ test('заказы: журнал и подстановка ФИО создате
   assert.equal(createdByAdmin.createdByName, 'Администратор Системы');
 });
 
+// Заказ создаётся черновиком, дубликат номера — 409, переходы по графу, повторное открытие запрещено.
 test('заказы: создание, дубликат номера и переходы', async () => {
   const noFields = await manager.client.post('/api/operations/orders', {});
   assert.equal(noFields.status, 400);
@@ -195,6 +202,7 @@ test('заказы: создание, дубликат номера и пере�
   assert.equal(reopen.status, 409);
 });
 
+// Сотрудник не может создавать заказы (403).
 test('операции: сотрудник не может создавать заказы', async () => {
   const response = await employee.client.post('/api/operations/orders', {
     orderNumber: 'ORD-2024-902',

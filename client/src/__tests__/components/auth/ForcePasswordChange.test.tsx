@@ -19,6 +19,7 @@ describe('ForcePasswordChange', () => {
     userApi.changePassword.mockReset();
   });
 
+  // Валидация требует текущий и новый пароль, длину ≥ 6 и совпадение подтверждения.
   test('проверяет заполненность, длину и совпадение паролей', async () => {
     render(<ForcePasswordChange user={rootUser} onChanged={jest.fn()} onLogout={jest.fn()} />);
 
@@ -38,6 +39,7 @@ describe('ForcePasswordChange', () => {
     expect(userApi.changePassword).not.toHaveBeenCalled();
   });
 
+  // Ошибка API показывается, успешная смена вызывает onChanged, выход работает.
   test('успешно меняет пароль, обрабатывает ошибку API и выход', async () => {
     const onChanged = jest.fn();
     const onLogout = jest.fn();

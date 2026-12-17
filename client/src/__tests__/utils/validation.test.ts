@@ -39,6 +39,7 @@ import {
 } from '../../utils/validation';
 
 describe('validation', () => {
+  // requiredText считает пробельную строку пустой и поддерживает своё сообщение.
   test('requiredText игнорирует пробелы', () => {
     expect(requiredText('')).toBe('Заполните поле');
     expect(requiredText('   ')).toBe('Заполните поле');
@@ -46,6 +47,7 @@ describe('validation', () => {
     expect(requiredText('', 'Своё сообщение')).toBe('Своё сообщение');
   });
 
+  // minTextLength/maxTextLength считают длину без крайних пробелов.
   test('minTextLength и maxTextLength считают без крайних пробелов', () => {
     expect(minTextLength(' ab ', 3, 'мало')).toBe('мало');
     expect(minTextLength(' abc ', 3, 'мало')).toBeUndefined();
@@ -53,6 +55,7 @@ describe('validation', () => {
     expect(maxTextLength('abc', 3, 'много')).toBeUndefined();
   });
 
+  // nonNegativeNumber пропускает 0 и положительные, отрицательные и NaN не принимает.
   test('nonNegativeNumber', () => {
     expect(nonNegativeNumber(0)).toBeUndefined();
     expect(nonNegativeNumber(10)).toBeUndefined();
@@ -60,11 +63,13 @@ describe('validation', () => {
     expect(nonNegativeNumber(Number.NaN)).toBe('Значение не может быть меньше 0');
   });
 
+  // collect удаляет пустые ошибки и оставляет только заполненные.
   test('collect выбрасывает пустые ошибки', () => {
     expect(collect({ a: undefined, b: '', c: 'Ошибка' })).toEqual({ c: 'Ошибка' });
     expect(collect({ a: undefined })).toEqual({});
   });
 
+  // sanitizeFreeText убирает эмодзи, управляющие символы, лишние пробелы и повторные знаки.
   test('sanitizeFreeText убирает эмодзи, управляющие символы и лишние пробелы', () => {
     expect(sanitizeFreeText('  Токарный   станок  ')).toBe('Токарный станок ');
     expect(sanitizeFreeText('Станок\u0000\t2')).toBe('Станок 2');
@@ -73,6 +78,7 @@ describe('validation', () => {
     expect(sanitizeFreeText('Olympus BX53, цех №2')).toBe('Olympus BX53, цех №2');
   });
 
+  // ФИО: isPerson/sanitizePerson/personError проверяют алфавит, символы и длину.
   test('ФИО: только буквы одного алфавита, пробел, дефис, точка', () => {
     expect(isPerson('Иванов Иван Иванович')).toBe(true);
     expect(isPerson('Петров-Водкин И.И.')).toBe(true);
@@ -89,12 +95,14 @@ describe('validation', () => {
     expect(personError('Иванов 123', 'ФИО руководителя')).toMatch(/ФИО руководителя/);
   });
 
+  // hasMixedAlphabets находит смешение кириллицы и латиницы.
   test('hasMixedAlphabets замечает кириллицу и латиницу вместе', () => {
     expect(hasMixedAlphabets('ИНВ')).toBe(false);
     expect(hasMixedAlphabets('INV')).toBe(false);
     expect(hasMixedAlphabets('ИHB')).toBe(true);
   });
 
+  // Инвентарный номер: формат, маска ввода, запрет смешения алфавитов и ошибки.
   test('инвентарный номер', () => {
     expect(isInvNumber('ИНВ-000001')).toBe(true);
     expect(isInvNumber('INV-00012345')).toBe(true);
@@ -114,6 +122,7 @@ describe('validation', () => {
     expect(invNumberError('ИНВ-0040FFAD')).toBeTruthy();
   });
 
+  // Серийный номер: допустимые символы, верхний регистр, обрезка краёв.
   test('серийный номер', () => {
     expect(isSerialNumber('SN-16K20-891')).toBe(true);
     expect(isSerialNumber('A.B/C-01')).toBe(true);
@@ -124,6 +133,7 @@ describe('validation', () => {
     expect(serialNumberError('SN-16K20-891')).toBeUndefined();
   });
 
+  // Код справочника: длина, верхний регистр, один дефис, один алфавит.
   test('код справочника', () => {
     expect(isCode('IT')).toBe(true);
     expect(isCode('IT-OPS')).toBe(true);
@@ -138,6 +148,7 @@ describe('validation', () => {
     expect(codeError('IT-OPS')).toBeUndefined();
   });
 
+  // Номер заказа и помещение: допустимые символы, маски и ошибки.
   test('номер заказа и помещение', () => {
     expect(isOrderNumber('ORD-2024-001')).toBe(true);
     expect(isOrderNumber('ORD/2024/001')).toBe(true);
@@ -161,6 +172,7 @@ describe('validation', () => {
     expect(roomError('12А')).toBeUndefined();
   });
 
+  // Телефон: проверка, приведение к +7 и сообщения об ошибке.
   test('телефон', () => {
     expect(isPhone('+7 (495) 123-45-67')).toBe(true);
     expect(isPhone('8 (495) 123-45-67')).toBe(true);
@@ -173,6 +185,7 @@ describe('validation', () => {
     expect(phoneError('123')).toBeTruthy();
   });
 
+  // Email: формат, нормализация и сообщения об ошибке.
   test('email', () => {
     expect(isEmail('sales@promsnab.ru')).toBe(true);
     expect(isEmail('info@labservice.spb.ru')).toBe(true);
@@ -184,6 +197,7 @@ describe('validation', () => {
     expect(emailError('sales@')).toBeTruthy();
   });
 
+  // ИНН: 10/12 цифр и контрольная сумма ФНС.
   test('ИНН с контрольной суммой', () => {
     expect(isInn('7701123451')).toBe(true);
     expect(isInn('7812987658')).toBe(true);
@@ -194,6 +208,7 @@ describe('validation', () => {
     expect(innError('7701123456')).toBeTruthy();
   });
 
+  // Деньги: неотрицательное число до 2 знаков и лимит 1 000 000 000 000.
   test('деньги', () => {
     expect(isMoney('0')).toBe(true);
     expect(isMoney('1234.56')).toBe(true);

@@ -29,6 +29,7 @@ const Harness: React.FC = () => {
 };
 
 describe('ConfirmContext', () => {
+  // confirm() возвращает true при подтверждении и false при отмене.
   test('возвращает true при подтверждении и false при отмене', async () => {
     render(
       <ConfirmProvider>

@@ -35,6 +35,7 @@ function renderCard(canManage = true, onCreate = jest.fn().mockResolvedValue(und
 }
 
 describe('LocationsCard', () => {
+  // Кнопка добавления открывает модалку с заголовком и подписанными полями.
   test('кнопка добавления открывает модальное окно с лейблами полей', async () => {
     renderCard();
 
@@ -48,6 +49,7 @@ describe('LocationsCard', () => {
     expect(screen.getByText('Здание *')).toBeInTheDocument();
   });
 
+  // Список локаций выводится с вторичными данными и счётчиком.
   test('список отображается без маркеров и с вторичными данными', () => {
     const { container } = renderCard();
 
@@ -60,6 +62,7 @@ describe('LocationsCard', () => {
     expect(container.querySelector('.directory-count')).toHaveTextContent('1');
   });
 
+  // Пустые обязательные поля показывают ошибки и не вызывают onCreate.
   test('валидация обязательных полей', async () => {
     const { onCreate } = renderCard();
 
@@ -71,6 +74,7 @@ describe('LocationsCard', () => {
     expect(onCreate).not.toHaveBeenCalled();
   });
 
+  // Отправка передаёт обрезанные значения и выбранное подразделение.
   test('отправляет обрезанные значения и выбранное подразделение', async () => {
     const onCreate = jest.fn().mockResolvedValue(undefined);
     renderCard(true, onCreate);
@@ -93,6 +97,7 @@ describe('LocationsCard', () => {
     });
   });
 
+  // Редактирование заполняет модалку текущими данными и вызывает onUpdate.
   test('редактирование подставляет значения в модалку и вызывает onUpdate', async () => {
     const { onUpdate } = renderCard();
 
@@ -116,6 +121,7 @@ describe('LocationsCard', () => {
     });
   });
 
+  // Удаление передаёт в onDelete id и название локации.
   test('удаление передаёт id и название', async () => {
     const { onDelete } = renderCard();
 
@@ -123,6 +129,7 @@ describe('LocationsCard', () => {
     expect(onDelete).toHaveBeenCalledWith(1, 'Центральный склад');
   });
 
+  // Без прав кнопка добавления скрыта, список остаётся доступным.
   test('без прав кнопка добавления скрыта', () => {
     renderCard(false);
 
@@ -131,6 +138,7 @@ describe('LocationsCard', () => {
     expect(screen.getByText('Центральный склад')).toBeInTheDocument();
   });
 
+  // Пустой список показывает заглушку «Локаций пока нет».
   test('пустой список показывает заглушку', () => {
     render(
       <LocationsCard

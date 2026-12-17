@@ -43,6 +43,7 @@ describe('ProfileTab', () => {
     ]);
   });
 
+  // В профиле отображаются логин и русская подпись роли.
   test('показывает логин и роль', async () => {
     await renderProfile();
 
@@ -50,6 +51,7 @@ describe('ProfileTab', () => {
     expect(screen.getByText('Сотрудник')).toBeInTheDocument();
   });
 
+  // Сохранение профиля отправляет данные и обновляет пользователя в приложении.
   test('сохраняет профиль и обновляет пользователя в приложении', async () => {
     const updated = { ...user, fullName: 'Новое Имя', departmentId: 1 };
     userApi.updateProfile.mockResolvedValue(updated);
@@ -71,6 +73,7 @@ describe('ProfileTab', () => {
     });
   });
 
+  // Поле ФИО ограничено 120 символами.
   test('ФИО ограничено 120 символами', async () => {
     await renderProfile();
 
@@ -82,6 +85,7 @@ describe('ProfileTab', () => {
     expect((nameInput as HTMLInputElement).value).toHaveLength(120);
   });
 
+  // Несовпадение паролей показывает ошибку и не отправляет смену пароля.
   test('валидация пароля: несовпадение', async () => {
     await renderProfile();
 
@@ -94,6 +98,7 @@ describe('ProfileTab', () => {
     expect(userApi.changePassword).not.toHaveBeenCalled();
   });
 
+  // Успешная смена пароля вызывает API с текущим и новым паролем.
   test('успешная смена пароля', async () => {
     userApi.changePassword.mockResolvedValue({ ok: true, message: 'Пароль изменён' });
 

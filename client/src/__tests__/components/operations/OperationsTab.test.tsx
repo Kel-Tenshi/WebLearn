@@ -18,6 +18,7 @@ jest.mock('../../../components/operations/OrdersTab', () => ({
 const manager: User = { id: 3, login: 'manager', role: 'manager', fullName: 'Менеджер' };
 
 describe('OperationsTab', () => {
+  // Шапка показывает активный подраздел, вкладки переключают разделы и подсвечиваются.
   test('показывает активный подраздел в шапке и переключает underline-вкладки', async () => {
     render(
       <MemoryRouter initialEntries={['/operations/maintenance']}>

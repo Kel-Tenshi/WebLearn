@@ -16,6 +16,7 @@ after(async () => {
   await server.close();
 });
 
+// Тема заявки с эмодзи отклоняется с 400.
 test('заявка: тема с эмодзи отклоняется', async () => {
   const response = await manager.client.post('/api/requests', {
     type: 'Ремонт',
@@ -25,6 +26,7 @@ test('заявка: тема с эмодзи отклоняется', async () =
   assert.match(response.data.message, /Тема/);
 });
 
+// Номер заказа проверяется по формату, дубликат без учёта регистра — 409.
 test('заказ: формат номера и уникальность без учёта регистра', async () => {
   const bad = await manager.client.post('/api/operations/orders', {
     orderNumber: 'заказ 1',
@@ -46,6 +48,7 @@ test('заказ: формат номера и уникальность без �
   assert.equal(duplicate.status, 409);
 });
 
+// Отрицательная стоимость и эмодзи в описании ТО отклоняются.
 test('ТО: отрицательная стоимость и эмодзи в описании отклоняются', async () => {
   const badCost = await manager.client.post('/api/operations/maintenance', {
     equipmentId: 1,
@@ -64,6 +67,7 @@ test('ТО: отрицательная стоимость и эмодзи в о�
   assert.match(badDescription.data.message, /Описание/);
 });
 
+// Стоимость ТО больше 1 000 000 000 000 отклоняется, граничное значение проходит.
 test('ТО: стоимость ограничена 1 000 000 000 000', async () => {
   const tooBig = await manager.client.post('/api/operations/maintenance', {
     equipmentId: 1,
@@ -81,6 +85,7 @@ test('ТО: стоимость ограничена 1 000 000 000 000', async ()
   assert.equal(max.status, 201);
 });
 
+// Эмодзи в причине перемещения отклоняются (400).
 test('перемещение: эмодзи в причине отклоняются', async () => {
   const response = await manager.client.post('/api/operations/transfers', {
     equipmentId: 1,
@@ -91,6 +96,7 @@ test('перемещение: эмодзи в причине отклоняют�
   assert.match(response.data.message, /Причина/);
 });
 
+// Справочники валидируют код, помещение, ИНН, телефон и email.
 test('справочники: коды, помещение, ИНН, телефон и email проверяются', async () => {
   const badCode = await manager.client.post('/api/directory/departments', {
     name: 'Тестовое подразделение',
@@ -129,6 +135,7 @@ test('справочники: коды, помещение, ИНН, телефо
   assert.match(badEmail.data.message, /email/i);
 });
 
+// Телефон поставщика, введённый с 8, приводится к +7.
 test('поставщик: телефон с 8 приводится к +7', async () => {
   const created = await manager.client.post('/api/directory/suppliers', {
     name: 'ООО Нормализация Телефона',
@@ -138,6 +145,7 @@ test('поставщик: телефон с 8 приводится к +7', async
   assert.equal(created.data.phone, '+7 (900) 123-45-67');
 });
 
+// Эмодзи в ФИО профиля отклоняются (400).
 test('профиль: эмодзи в ФИО отклоняются', async () => {
   const response = await manager.client.patch('/user/me', {
     fullName: 'Иванов 😀',
@@ -146,6 +154,7 @@ test('профиль: эмодзи в ФИО отклоняются', async () =
   assert.match(response.data.message, /ФИО/);
 });
 
+// ФИО, руководитель и контактное лицо допускают только один алфавит.
 test('ФИО, руководитель и контактное лицо: только буквы одного алфавита', async () => {
   const badName = await manager.client.patch('/user/me', {
     fullName: 'Иванов Иван 123',

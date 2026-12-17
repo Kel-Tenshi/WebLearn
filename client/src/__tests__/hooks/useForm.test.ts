@@ -9,6 +9,7 @@ interface Values {
 
 const initial: Values = { name: '', count: 0 };
 
+// isDirty становится true при изменении и сбрасывается после reset.
 test('isDirty появляется после изменения и сбрасывается', () => {
   const { result } = renderHook(() => useForm(initial));
 
@@ -21,6 +22,7 @@ test('isDirty появляется после изменения и сбрасы
   expect(result.current.isDirty).toBe(false);
 });
 
+// replace обновляет значения и сбрасывает точку отсчёта isDirty.
 test('replace задаёт новую точку отсчёта для isDirty', () => {
   const { result } = renderHook(() => useForm(initial));
 
@@ -42,6 +44,7 @@ const validateName = (values: ValidatedValues): Record<string, string> => {
   return errors;
 };
 
+// Ошибка валидации не видна до blur, затем пересчитывается при вводе.
 test('ошибка не показывается до blur, затем пересчитывается на вводе', () => {
   const { result } = renderHook(() =>
     useForm<ValidatedValues>({ name: '' }, validateName)
@@ -61,6 +64,7 @@ test('ошибка не показывается до blur, затем пере�
   expect(result.current.isValid).toBe(true);
 });
 
+// submit помечает все поля и не вызывает обработчик, если форма невалидна.
 test('submit помечает все поля и не вызывает обработчик при ошибках', async () => {
   const { result } = renderHook(() =>
     useForm<ValidatedValues>({ name: '' }, validateName)
@@ -78,6 +82,7 @@ test('submit помечает все поля и не вызывает обра�
   expect(result.current.hasVisibleErrors).toBe(true);
 });
 
+// submit вызывает обработчик с валидными значениями.
 test('submit вызывает обработчик для валидной формы', async () => {
   const { result } = renderHook(() =>
     useForm<ValidatedValues>({ name: 'Станок' }, validateName)
@@ -93,6 +98,7 @@ test('submit вызывает обработчик для валидной фо�
   expect(result.current.errors.name).toBeUndefined();
 });
 
+// reset очищает touched, submitAttempted и ошибки.
 test('reset сбрасывает touched и submitAttempted', async () => {
   const { result } = renderHook(() =>
     useForm<ValidatedValues>({ name: '' }, validateName)

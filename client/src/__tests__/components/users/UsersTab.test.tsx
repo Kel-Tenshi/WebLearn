@@ -34,6 +34,7 @@ describe('UsersTab and ResetDatabaseCard', () => {
     mockConfirm.mockReset();
   });
 
+  // Смена роли и удаление идут через API, а сброс БД доступен только root.
   test('меняет роль, удаляет пользователя и сбрасывает БД только для root', async () => {
     jest.spyOn(userApi, 'getUsers').mockResolvedValue(sampleUsers);
     const roleSpy = jest.spyOn(userApi, 'updateRole').mockResolvedValue({ id: 3, role: 'manager' });

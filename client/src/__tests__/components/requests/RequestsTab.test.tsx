@@ -45,6 +45,7 @@ describe('RequestsTab and RequestForm', () => {
     jest.spyOn(equipmentApi, 'getAll').mockResolvedValue(sampleEq);
   });
 
+  // Заявка создаётся с валидацией темы, смена статуса уходит в API.
   test('создаёт заявку с валидацией и обновляет статус', async () => {
     jest.spyOn(requestsApi, 'getAll').mockResolvedValue(sampleReq);
     const createSpy = jest.spyOn(requestsApi, 'create').mockResolvedValue(sampleReq[0]);

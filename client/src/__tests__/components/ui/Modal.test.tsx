@@ -34,6 +34,7 @@ function NestedHarness() {
   );
 }
 
+// Модалка открывается, закрывается по Esc и возвращает фокус инициатору.
 test('открывается, закрывается по Esc и возвращает фокус', async () => {
   render(<Harness />);
   const opener = screen.getByRole('button', { name: 'Открыть' });
@@ -49,6 +50,7 @@ test('открывается, закрывается по Esc и возвращ�
   expect(document.activeElement).toBe(opener);
 });
 
+// Клик по backdrop закрывает модалку, клик внутри — нет; блокировка скролла снимается.
 test('закрывается по клику на backdrop, но не по клику внутри', async () => {
   render(<Harness />);
   await userEvent.click(screen.getByRole('button', { name: 'Открыть' }));
@@ -65,6 +67,7 @@ test('закрывается по клику на backdrop, но не по кл�
   expect(document.body.style.overflow).toBe('');
 });
 
+// Esc закрывает только верхний диалог из вложенных.
 test('Esc закрывает только верхний из вложенных диалогов', () => {
   render(<NestedHarness />);
 

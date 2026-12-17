@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { DirectoryCardShell } from '../../../components/directory/DirectoryCardShell';
 
 describe('DirectoryCardShell', () => {
+  // Карточка показывает заголовок, счётчик и кнопку сортировки с циклическим переключением.
   test('показывает заголовок, статичный счётчик и цикличную кнопку сортировки', async () => {
     const onToggleSort = jest.fn();
     const { rerender } = render(

@@ -14,6 +14,7 @@ after(async () => {
   await server.close();
 });
 
+// Пустой запрос входа даёт 400, неверный пароль — 401 с понятным сообщением.
 test('вход: неверный пароль и пустые поля', async () => {
   const client = createClient(baseUrl);
 
@@ -26,6 +27,7 @@ test('вход: неверный пароль и пустые поля', async (
   assert.match(wrong.data.message, /Неверный логин или пароль/);
 });
 
+// Успешный вход возвращает ФИО/роль и ставит обе cookie.
 test('вход: успешный ответ содержит ФИО и роль', async () => {
   const client = createClient(baseUrl);
   const response = await client.login('root', 'root123');
@@ -38,6 +40,7 @@ test('вход: успешный ответ содержит ФИО и роль'
   assert.ok(client.cookies.includes('refreshToken='));
 });
 
+// /user/me без авторизации отвечает 401, с куками — возвращает пользователя.
 test('профиль: без авторизации 401, с куками — данные пользователя', async () => {
   const anonymous = createClient(baseUrl);
   const unauthorized = await anonymous.get('/user/me');
@@ -52,6 +55,7 @@ test('профиль: без авторизации 401, с куками — д�
   assert.equal(me.data.fullName, 'Иванов Иван Иванович');
 });
 
+// После logout сохранённый access-token больше не принимается (401).
 test('logout сразу отзывает access-token, даже если куку сохранили', async () => {
   const client = createClient(baseUrl);
   await client.login('manager', 'manager123');
@@ -77,6 +81,7 @@ test('logout сразу отзывает access-token, даже если кук�
   assert.match(after.data.message, /Сессия завершена/);
 });
 
+// refresh продлевает сессию, а logout отзывает refresh и закрывает доступ.
 test('refresh: продлевает сессию, logout — отзывает', async () => {
   const client = createClient(baseUrl);
   await client.login('admin', 'admin123');

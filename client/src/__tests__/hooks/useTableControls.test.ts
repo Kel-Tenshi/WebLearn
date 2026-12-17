@@ -36,6 +36,7 @@ const setup = (pageSize = 2) =>
   );
 
 describe('useTableControls', () => {
+  // Делит данные на страницы, считает pageCount и диапазон from/to.
   test('делит записи на страницы', () => {
     const { result } = setup();
 
@@ -50,6 +51,7 @@ describe('useTableControls', () => {
     expect(result.current.page).toBe(2);
   });
 
+  // Поиск идёт по указанным полям без учёта регистра и включает hasActiveFilters.
   test('ищет по указанным полям без учёта регистра', () => {
     const { result } = setup();
 
@@ -60,6 +62,7 @@ describe('useTableControls', () => {
     expect(result.current.hasActiveFilters).toBe(true);
   });
 
+  // Фильтр по значению применяется вместе с поиском, сброс очищает фильтры.
   test('фильтрует по значению и сбрасывает фильтры', () => {
     const { result } = setup();
 
@@ -75,6 +78,7 @@ describe('useTableControls', () => {
     expect(result.current.hasActiveFilters).toBe(false);
   });
 
+  // Сортировка меняет направление asc/desc и порядок элементов.
   test('сортирует по возрастанию и убыванию', () => {
     const { result } = setup(10);
 
@@ -94,6 +98,7 @@ describe('useTableControls', () => {
     expect(result.current.items[0].name).toBe('Эпсилон');
   });
 
+  // Изменение фильтра или поиска сбрасывает текущую страницу на первую.
   test('фильтрация возвращает на первую страницу', () => {
     const { result } = setup();
 

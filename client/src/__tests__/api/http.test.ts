@@ -16,6 +16,7 @@ describe('http request', () => {
     jest.restoreAllMocks();
   });
 
+  // Успешный ответ 200 разбирается как JSON.
   test('возвращает JSON успешного ответа', async () => {
     global.fetch = jest.fn().mockResolvedValue(jsonResponse(200, { ok: true }));
 
@@ -23,6 +24,7 @@ describe('http request', () => {
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
+  // Ответ 204 не имеет тела и возвращает undefined.
   test('204 возвращает undefined', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       status: 204,
@@ -33,6 +35,7 @@ describe('http request', () => {
     await expect(request('/api/test', { method: 'DELETE' })).resolves.toBeUndefined();
   });
 
+  // Ошибка 4xx превращается в ApiError с сообщением сервера.
   test('4xx превращается в ApiError с сообщением сервера', async () => {
     global.fetch = jest.fn().mockResolvedValue(
       jsonResponse(409, { message: 'Заказ уже существует' })
@@ -45,6 +48,7 @@ describe('http request', () => {
     });
   });
 
+  // Если тело ошибки не JSON, используется запасное сообщение.
   test('битый JSON ошибки заменяется запасным сообщением', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       status: 500,
@@ -58,6 +62,7 @@ describe('http request', () => {
     });
   });
 
+  // На 401 токен обновляется через /auth/refresh и запрос повторяется.
   test('401 обновляет токен и повторяет запрос', async () => {
     const fetchMock = jest
       .fn()
@@ -74,6 +79,7 @@ describe('http request', () => {
     expect(String(fetchMock.mock.calls[2][0])).toBe('/api/equipment');
   });
 
+  // Неудачный refresh отклоняет запрос и шлёт событие auth:expired.
   test('неудачный refresh сообщает приложению об истечении сессии', async () => {
     const expired = jest.fn();
     window.addEventListener('auth:expired', expired);
@@ -89,6 +95,7 @@ describe('http request', () => {
     window.removeEventListener('auth:expired', expired);
   });
 
+  // Сетевая ошибка fetch превращается в ApiError со статусом 0.
   test('сетевая ошибка превращается в ApiError(0)', async () => {
     global.fetch = jest.fn().mockRejectedValue(new TypeError('Failed to fetch'));
 
@@ -98,6 +105,7 @@ describe('http request', () => {
     });
   });
 
+  // Таймаут запроса распознаётся отдельно.
   test('таймаут распознаётся отдельно', async () => {
     const abortError = Object.assign(new Error('aborted'), { name: 'AbortError' });
     global.fetch = jest.fn().mockRejectedValue(abortError);
@@ -108,6 +116,7 @@ describe('http request', () => {
     });
   });
 
+  // Для каждого HTTP-статуса без message подставляется запасной текст.
   test('запасные сообщения для всех HTTP-статусов без тела message', async () => {
     const codes = [400, 401, 403, 404, 409, 413, 422, 429, 500, 502, 503, 504, 418];
     for (const status of codes) {
@@ -116,6 +125,7 @@ describe('http request', () => {
     }
   });
 
+  // Падение сети во время refresh тоже шлёт событие auth:expired.
   test('при падении сети во время refresh срабатывает auth:expired', async () => {
     const expired = jest.fn();
     window.addEventListener('auth:expired', expired);

@@ -5,6 +5,7 @@ import { Package, Wrench } from 'lucide-react';
 import { KpiGrid } from '../../../components/home/KpiGrid';
 
 describe('KpiGrid', () => {
+  // KPI-плитки показывают значения, подписи, тона и ссылки на разделы.
   test('отображает KPI-плитки со значениями, подписями и ссылками', () => {
     render(
       <MemoryRouter>

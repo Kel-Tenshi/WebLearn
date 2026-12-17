@@ -50,6 +50,7 @@ describe('EquipmentTab and EquipmentForm', () => {
     ]);
   });
 
+  // Ошибка загрузки показывает ErrorView, повтор перезагружает список; добавление доступно только менеджеру.
   test('показывает ошибку при сбое загрузки и повторяет', async () => {
     const spy = jest
       .spyOn(equipmentApi, 'getAll')
@@ -69,6 +70,7 @@ describe('EquipmentTab and EquipmentForm', () => {
     expect(screen.queryByRole('button', { name: 'Добавить оборудование' })).not.toBeInTheDocument();
   });
 
+  // Менеджер создаёт, редактирует, меняет статус и удаляет оборудование через API.
   test('руководитель создаёт, редактирует, меняет статус и удаляет оборудование', async () => {
     jest.spyOn(equipmentApi, 'getAll').mockResolvedValue(sampleEquipment);
     const createSpy = jest.spyOn(equipmentApi, 'create').mockResolvedValue({ ...sampleEquipment[0], id: 11 });

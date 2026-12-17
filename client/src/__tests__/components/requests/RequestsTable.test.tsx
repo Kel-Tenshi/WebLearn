@@ -19,6 +19,7 @@ const baseRequest: RequestItem = {
 };
 
 describe('RequestsTable', () => {
+  // В колонке «Заявитель» выводится ФИО вместо логина.
   test('в колонке «Заявитель» показывает ФИО вместо логина', () => {
     render(
       <RequestsTable
@@ -33,6 +34,7 @@ describe('RequestsTable', () => {
     expect(screen.queryByText('user')).not.toBeInTheDocument();
   });
 
+  // Если ФИО отсутствует, показывается исходное значение.
   test('если ФИО нет — показывает исходное значение', () => {
     render(
       <RequestsTable
@@ -46,6 +48,7 @@ describe('RequestsTable', () => {
     expect(screen.getByText('АО ЛабСервис')).toBeInTheDocument();
   });
 
+  // Менеджеру доступна основная кнопка действия и меню остальных переходов.
   test('менеджер видит основное действие и меню остальных переходов', async () => {
     const onStatusChange = jest.fn();
     render(
@@ -68,6 +71,7 @@ describe('RequestsTable', () => {
     expect(onStatusChange).toHaveBeenCalledWith(1, 'Отклонено');
   });
 
+  // Сотрудник может отменить только свою активную заявку.
   test('сотрудник может отменить только свою активную заявку', async () => {
     const onStatusChange = jest.fn();
     render(
@@ -89,6 +93,7 @@ describe('RequestsTable', () => {
     expect(onStatusChange).toHaveBeenCalledWith(1, 'Отменено');
   });
 
+  // У завершённой заявки нет кнопок действий — выводится прочерк.
   test('для завершённой заявки действий нет', () => {
     render(
       <RequestsTable

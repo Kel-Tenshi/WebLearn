@@ -5,6 +5,7 @@ import { Package, Plus } from 'lucide-react';
 import { QuickActions } from '../../../components/home/QuickActions';
 
 describe('QuickActions', () => {
+  // Быстрые действия зависят от роли и рендерятся ссылками на разделы.
   test('выводит ролевые действия ссылками', () => {
     render(
       <MemoryRouter>

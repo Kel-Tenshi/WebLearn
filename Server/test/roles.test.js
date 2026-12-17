@@ -31,6 +31,7 @@ function userId(login) {
   return users.find((user) => user.login === login).id;
 }
 
+// Сотрудник получает 403 на создание оборудования и справочников.
 test('сотрудник не может выполнять управленческие действия', async () => {
   const createEquipment = await employee.client.post('/api/equipment', {
     invNumber: 'ИНВ-000906',
@@ -45,6 +46,7 @@ test('сотрудник не может выполнять управленче
   assert.equal(createDepartment.status, 403);
 });
 
+// Менеджер может создавать подразделения и оборудование (201).
 test('менеджер может создавать справочники и оборудование', async () => {
   const department = await manager.client.post('/api/directory/departments', {
     name: 'Тестовое подразделение',
@@ -59,6 +61,7 @@ test('менеджер может создавать справочники и �
   assert.equal(equipment.status, 201);
 });
 
+// Список пользователей доступен только admin/root; у строк есть departmentName и createdAt.
 test('раздел пользователей доступен только admin и root', async () => {
   assert.equal((await employee.client.get('/user')).status, 403);
   assert.equal((await manager.client.get('/user')).status, 403);
@@ -74,6 +77,7 @@ test('раздел пользователей доступен только admi
   assert.ok(rootRow.createdAt);
 });
 
+// root нельзя изменить/удалить/назначить, а смена роли себе запрещена.
 test('аккаунт root защищён от изменения и удаления', async () => {
   const rootId = userId('root');
 
@@ -90,6 +94,7 @@ test('аккаунт root защищён от изменения и удален
   assert.equal(assignRoot.status, 400);
 });
 
+// admin не может назначать администраторов, но может менять роль менеджера.
 test('admin не может выдавать admin и трогать администраторов', async () => {
   const employeeId = userId('user');
 
@@ -103,6 +108,7 @@ test('admin не может выдавать admin и трогать админ�
   assert.equal(promoteToManager.data.role, 'manager');
 });
 
+// root может назначать и удалять администраторов, а admin — нет.
 test('root управляет администраторами, admin — нет', async () => {
   const client = createClient(baseUrl);
   const registered = await client.post('/user/register', {
@@ -128,6 +134,7 @@ test('root управляет администраторами, admin — нет
   assert.equal(rootDelete.status, 200);
 });
 
+// Сброс БД доступен только root; остальные получают 403.
 test('сброс БД доступен только root', async () => {
   const denied = await admin.client.post('/user/reset-db');
   assert.equal(denied.status, 403);

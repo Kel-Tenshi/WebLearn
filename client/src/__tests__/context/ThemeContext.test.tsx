@@ -29,6 +29,7 @@ describe('ThemeContext', () => {
     window.matchMedia = originalMatchMedia;
   });
 
+  // Смена темы обновляет data-theme, localStorage и meta theme-color.
   test('переключает темы, сохраняет в localStorage и обновляет meta theme-color', async () => {
     render(
       <ThemeProvider>
@@ -49,6 +50,7 @@ describe('ThemeContext', () => {
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#f7f6fc');
   });
 
+  // В режиме system тема следует за системной (matchMedia).
   test('в режиме system реагирует на смену системной темы', () => {
     let matches = false;
     let listener: (() => void) | null = null;

@@ -36,6 +36,7 @@ describe('usePasswordStrength', () => {
     jest.useRealTimers();
   });
 
+  // Пустой пароль возвращает null и не запускает проверку.
   test('пустой пароль — без проверки и без ожидания', () => {
     const { result } = renderHook(() => usePasswordStrength(''));
 
@@ -43,6 +44,7 @@ describe('usePasswordStrength', () => {
     expect(getPasswordStrength).not.toHaveBeenCalled();
   });
 
+  // Во время debounce-паузы pending=true, zxcvbn не вызывается; после паузы приходит результат.
   test('во время паузы показывает ожидание и не вызывает zxcvbn', () => {
     const { result } = renderHook(() => usePasswordStrength('secret123'));
 
@@ -62,6 +64,7 @@ describe('usePasswordStrength', () => {
     expect(result.current.strength?.label).toBe('сила:secret123');
   });
 
+  // Новый ввод сбрасывает таймер, проверяется только последнее значение.
   test('новый символ сбрасывает таймер и проверяется только последний ввод', () => {
     const { rerender } = renderHook(({ value }) => usePasswordStrength(value), {
       initialProps: { value: 'secret' },
@@ -84,6 +87,7 @@ describe('usePasswordStrength', () => {
     expect(getPasswordStrength).toHaveBeenCalledWith('secret1');
   });
 
+  // Во время новой паузы сохраняется предыдущий результат проверки.
   test('во время новой паузы сохраняется предыдущий результат', () => {
     const { result, rerender } = renderHook(({ value }) => usePasswordStrength(value), {
       initialProps: { value: 'secret' },
@@ -102,6 +106,7 @@ describe('usePasswordStrength', () => {
     expect(result.current.strength?.label).toBe('сила:secret1');
   });
 
+  // Очистка пароля сбрасывает результат и отменяет запланированную проверку.
   test('очистка поля сбрасывает результат и отменяет запланированную проверку', () => {
     const { result, rerender } = renderHook(({ value }) => usePasswordStrength(value), {
       initialProps: { value: 'secret' },

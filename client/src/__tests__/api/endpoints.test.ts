@@ -6,6 +6,7 @@ describe('API client endpoints', () => {
     jest.restoreAllMocks();
   });
 
+  // Маршруты, методы и тела запросов authApi (login, refresh, logout, register).
   test('authApi вызывает правильные маршруты и методы', async () => {
     const spy = jest.spyOn(http, 'request').mockResolvedValue({ ok: true });
 
@@ -28,6 +29,7 @@ describe('API client endpoints', () => {
     });
   });
 
+  // CRUD оборудования и маршруты заявок, включая смену статуса.
   test('equipmentApi и requestsApi покрывают CRUD и статусы', async () => {
     const spy = jest.spyOn(http, 'request').mockResolvedValue([]);
 
@@ -68,6 +70,7 @@ describe('API client endpoints', () => {
     });
   });
 
+  // Вызовы API для ТО, перемещений и заказов, включая смену статуса.
   test('operationsApi вызывает маршруты ТО, перемещений и заказов', async () => {
     const spy = jest.spyOn(http, 'request').mockResolvedValue([]);
 
@@ -111,6 +114,7 @@ describe('API client endpoints', () => {
     });
   });
 
+  // Маршруты всех справочников (с инвентаризациями) и профиля/пользователей.
   test('directoryApi и userApi вызывают все справочники и профильные маршруты', async () => {
     const spy = jest.spyOn(http, 'request').mockResolvedValue([]);
 

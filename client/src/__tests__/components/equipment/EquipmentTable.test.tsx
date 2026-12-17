@@ -18,6 +18,7 @@ const items: Equipment[] = [
 ];
 
 describe('EquipmentTable', () => {
+  // Для менеджера видны статусные кнопки, меню «…» и иконки редактирования/удаления.
   test('показывает статусные кнопки, меню «…» и иконки управления для менеджера', async () => {
     const onStatusChange = jest.fn();
     const onEdit = jest.fn();
@@ -47,6 +48,7 @@ describe('EquipmentTable', () => {
     expect(onDelete).toHaveBeenCalledWith(1);
   });
 
+  // Сотрудник не видит колонку «Действия» и кнопки.
   test('сотрудник не видит колонку «Действия»', () => {
     render(
       <EquipmentTable
@@ -62,6 +64,7 @@ describe('EquipmentTable', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  // При активных фильтрах пустой результат предлагает сбросить фильтры.
   test('пустой результат при активных фильтрах предлагает сброс', async () => {
     const onResetFilters = jest.fn();
     render(

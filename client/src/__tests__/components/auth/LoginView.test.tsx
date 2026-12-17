@@ -37,6 +37,7 @@ describe('LoginView', () => {
     authApi.login.mockReset();
   });
 
+  // В форме входа нет подсказки с тестовыми логинами и паролями.
   test('не показывает подсказку с тестовыми аккаунтами', () => {
     renderLogin();
 
@@ -45,6 +46,7 @@ describe('LoginView', () => {
     expect(screen.queryByText(/admin123/)).not.toBeInTheDocument();
   });
 
+  // Пустые поля блокируют отправку и показывают ошибки.
   test('валидация: пустые поля не отправляются', async () => {
     renderLogin();
 
@@ -55,6 +57,7 @@ describe('LoginView', () => {
     expect(authApi.login).not.toHaveBeenCalled();
   });
 
+  // Короткие логин (< 3) и пароль (< 6) не отправляются.
   test('валидация: короткие логин и пароль', async () => {
     const { loginInput, passwordInput } = renderLogin();
 
@@ -67,6 +70,7 @@ describe('LoginView', () => {
     expect(authApi.login).not.toHaveBeenCalled();
   });
 
+  // Успешный вход вызывает API, передаёт пользователя и ведёт на главную.
   test('успешный вход: вызывает API и переходит на главную', async () => {
     authApi.login.mockResolvedValue({
       ok: true,
@@ -91,6 +95,7 @@ describe('LoginView', () => {
     expect(await screen.findByText('Главная страница')).toBeInTheDocument();
   });
 
+  // Ошибка входа отображается в баннере.
   test('ошибка входа показывается в баннере', async () => {
     authApi.login.mockRejectedValue(new Error('Неверный логин или пароль'));
 

@@ -45,6 +45,7 @@ describe('RegisterView', () => {
     usePasswordStrength.mockReturnValue({ strength: null, pending: false });
   });
 
+  // Пустая форма регистрации не отправляется и показывает ошибки полей.
   test('валидация: пустая форма', async () => {
     renderRegister();
 
@@ -55,6 +56,7 @@ describe('RegisterView', () => {
     expect(authApi.register).not.toHaveBeenCalled();
   });
 
+  // Короткий пароль и несовпадение подтверждения блокируют отправку.
   test('валидация: короткий пароль и несовпадение подтверждения', async () => {
     const { getInputs } = renderRegister();
 
@@ -78,6 +80,7 @@ describe('RegisterView', () => {
     expect(authApi.register).not.toHaveBeenCalled();
   });
 
+  // Поле ФИО обрезает ввод до 120 символов.
   test('валидация: ФИО длиннее 120 символов не вводится', async () => {
     const { getInputs } = renderRegister();
     let inputs = getInputs();
@@ -92,6 +95,7 @@ describe('RegisterView', () => {
     expect(getInputs()[3]).toHaveValue('Ф'.repeat(120));
   });
 
+  // Регистрация создаёт пользователя, логинит его и переходит на главную.
   test('успешная регистрация: регистрирует, входит и переходит на главную', async () => {
     authApi.register.mockResolvedValue({
       id: 10,
@@ -127,6 +131,7 @@ describe('RegisterView', () => {
     expect(await screen.findByText('Главная страница')).toBeInTheDocument();
   });
 
+  // Пока идёт проверка пароля, кнопка disabled с aria-busy и запрос не уходит.
   test('пока идёт проверка пароля, кнопка заблокирована и регистрация не отправляется', async () => {
     usePasswordStrength.mockReturnValue({ strength: null, pending: true });
 
@@ -148,6 +153,7 @@ describe('RegisterView', () => {
     expect(authApi.login).not.toHaveBeenCalled();
   });
 
+  // После проверки пароля кнопка снова активна и показывает оценку.
   test('после проверки пароля кнопка снова доступна', async () => {
     usePasswordStrength.mockReturnValue({ strength: null, pending: true });
 
@@ -169,6 +175,7 @@ describe('RegisterView', () => {
     expect(screen.getByText('Надёжный пароль')).toBeInTheDocument();
   });
 
+  // Ошибка регистрации выводится в баннере, вход не выполняется.
   test('ошибка регистрации показывается в баннере', async () => {
     authApi.register.mockRejectedValue(new Error('Такой пользователь уже есть'));
 

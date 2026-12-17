@@ -14,6 +14,7 @@ after(async () => {
   await server.close();
 });
 
+// Регистрация создаёт сотрудника с ролью employee, после чего вход работает.
 test('регистрация: успешное создание сотрудника и вход', async () => {
   const client = createClient(baseUrl);
 
@@ -33,6 +34,7 @@ test('регистрация: успешное создание сотрудни
   assert.equal(login.data.user.role, 'employee');
 });
 
+// Переданная в теле роль игнорируется — всегда создаётся employee.
 test('регистрация: роль из тела запроса игнорируется', async () => {
   const client = createClient(baseUrl);
 
@@ -46,6 +48,7 @@ test('регистрация: роль из тела запроса игнори
   assert.equal(registered.data.role, 'employee');
 });
 
+// Валидация регистрации: пустые поля, логин < 3, пароль < 6, ФИО > 120.
 test('регистрация: валидация полей', async () => {
   const client = createClient(baseUrl);
 
@@ -75,6 +78,7 @@ test('регистрация: валидация полей', async () => {
   assert.match(longName.data.message, /120/);
 });
 
+// Дубликат логина отклоняется с 400.
 test('регистрация: дубликат логина', async () => {
   const client = createClient(baseUrl);
 
@@ -87,6 +91,7 @@ test('регистрация: дубликат логина', async () => {
   assert.match(duplicate.data.message, /уже есть/);
 });
 
+// Логин обрезается от пробелов при регистрации.
 test('регистрация: логин обрезается от пробелов', async () => {
   const client = createClient(baseUrl);
 

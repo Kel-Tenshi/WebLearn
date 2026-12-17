@@ -16,6 +16,7 @@ after(async () => {
   await server.close();
 });
 
+// Неизвестный маршрут даёт 404, битый JSON в теле — 400.
 test('app: неизвестный маршрут возвращает 404, битый JSON — 400', async () => {
   const res404 = await fetch(`${baseUrl}/api/non-existent-route`);
   assert.equal(res404.status, 404);
@@ -32,6 +33,7 @@ test('app: неизвестный маршрут возвращает 404, би�
   assert.match(data400.message, /Некорректный JSON/);
 });
 
+// Middleware сам обновляет access по refresh-cookie и отклоняет битый/отозванный refresh.
 test('authMiddleware: перевыпускает accessToken по refreshToken и отклоняет битый/отозванный refresh', async () => {
   const { client } = await loginAs(baseUrl, 'employee');
   const refreshCookie = client.cookies
@@ -61,6 +63,7 @@ test('authMiddleware: перевыпускает accessToken по refreshToken �
   assert.equal(revokedRes.status, 401);
 });
 
+// При mustChangePassword API отвечает 403 с кодом, но /user/me доступен.
 test('authMiddleware: mustChangePassword блокирует /api/* с 403, но пускает на /user/me', async () => {
   const { getDb } = require('../db/connection');
   const db = getDb();
@@ -88,6 +91,7 @@ test('authMiddleware: mustChangePassword блокирует /api/* с 403, но 
   }
 });
 
+// В production без JWT-секретов модуль секретов падает, с секретами читает env.
 test('secrets: в production без секретов JWT выбрасывает ошибку, с секретами запускается', () => {
   const secretsPath = path.join(__dirname, '..', 'config', 'secrets.js');
   assert.throws(() => {
@@ -108,6 +112,7 @@ test('secrets: в production без секретов JWT выбрасывает 
   assert.equal(out.trim(), 'sec1 sec2');
 });
 
+// Несуществующие и неверные id дают 400/404 для оборудования, заявок, операций, справочников и пользователей.
 test('routes: граничные ошибки 400/404 для оборудования, заявок, операций, справочников и пользователей', async () => {
   const { client: manager } = await loginAs(baseUrl, 'manager');
   const { client: admin } = await loginAs(baseUrl, 'admin');

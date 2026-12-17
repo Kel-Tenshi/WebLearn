@@ -8,6 +8,7 @@ import { useDashboard } from '../../../hooks/useDashboard';
 jest.mock('../../../hooks/useDashboard');
 
 describe('HomeSkeleton', () => {
+  // Скелетон помечен aria-busy, содержит 4 KPI-заглушки и блоки-заглушки.
   test('рендерит доступный статус загрузки и блоки скелетона', () => {
     render(<HomeSkeleton />);
 
@@ -17,6 +18,7 @@ describe('HomeSkeleton', () => {
     expect(document.querySelectorAll('.skeleton').length).toBeGreaterThan(10);
   });
 
+  // HomeTab во время загрузки сводки показывает доступный скелетон.
   test('HomeTab показывает скелетон во время загрузки сводки', () => {
     (useDashboard as jest.Mock).mockReturnValue({
       requests: [],

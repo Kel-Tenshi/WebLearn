@@ -16,6 +16,7 @@ after(async () => {
   await server.close();
 });
 
+// Несуществующие связи в операциях/справочниках дают 400/404, а не 500.
 test('несуществующие связи возвращают 400/404, а не 500', async () => {
   const transfer = await manager.client.post('/api/operations/transfers', {
     equipmentId: 1,
@@ -62,6 +63,7 @@ test('несуществующие связи возвращают 400/404, а �
   assert.equal(order.status, 400);
 });
 
+// Перемещение оборудования в его текущую локацию отклоняется (400).
 test('нельзя переместить оборудование в текущую локацию', async () => {
   const equipment = await manager.client.get('/api/equipment/1');
   assert.equal(equipment.status, 200);
@@ -75,6 +77,7 @@ test('нельзя переместить оборудование в текущ
   assert.match(transfer.data.message, /уже находится/);
 });
 
+// Подразделение обновляется, дубликат даёт 409, удалённое повторно не находится (404).
 test('подразделения: создание, обновление, дубликат и удаление', async () => {
   const created = await manager.client.post('/api/directory/departments', {
     name: 'QA-подразделение',
@@ -114,6 +117,7 @@ test('подразделения: создание, обновление, дуб
   await manager.client.delete(`/api/directory/departments/${second.data.id}`);
 });
 
+// Локация обновляется и удаляется, но используемую в оборудовании удалить нельзя (409).
 test('локации: обновление и запрет удаления используемой', async () => {
   const created = await manager.client.post('/api/directory/locations', {
     name: 'QA-локация',
@@ -141,6 +145,7 @@ test('локации: обновление и запрет удаления ис
   assert.match(used.data.message, /используется/);
 });
 
+// Категории и поставщики обновляются и удаляются.
 test('категории и поставщики: обновление и удаление', async () => {
   const category = await manager.client.post('/api/directory/categories', {
     name: 'QA-категория',
@@ -185,6 +190,7 @@ test('категории и поставщики: обновление и уда
   assert.equal(removedSupplier.status, 200);
 });
 
+// Пустые поля и нечисловой id при обновлении дают 400.
 test('валидация обновления: пустые поля и неверный id', async () => {
   const empty = await manager.client.put('/api/directory/departments/1', {
     name: '',

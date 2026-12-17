@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { EmptyState } from '../../../components/ui/EmptyState';
 
 describe('EmptyState', () => {
+  // EmptyState выводит заголовок и подсказку с нужными классами.
   test('показывает заголовок и подсказку', () => {
     render(<EmptyState title="Заявок пока нет" hint="Новые заявки появятся здесь." />);
 
@@ -11,6 +12,7 @@ describe('EmptyState', () => {
     expect(screen.getByText('Новые заявки появятся здесь.')).toHaveClass('empty-state-hint');
   });
 
+  // Без onReset кнопка сброса не рендерится.
   test('без onReset не показывает кнопку сброса', () => {
     const { container } = render(<EmptyState title="Локаций пока нет" />);
 
@@ -18,6 +20,7 @@ describe('EmptyState', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  // Кнопка «Сбросить фильтры» вызывает onReset.
   test('кнопка «Сбросить фильтры» вызывает onReset', async () => {
     const onReset = jest.fn();
     render(<EmptyState title="Ничего не найдено" onReset={onReset} />);
@@ -27,6 +30,7 @@ describe('EmptyState', () => {
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
+  // Проп compact добавляет класс, не меняя разметку.
   test('compact меняет только класс, а не разметку', () => {
     const { container } = render(<EmptyState title="Категорий пока нет" compact />);
 

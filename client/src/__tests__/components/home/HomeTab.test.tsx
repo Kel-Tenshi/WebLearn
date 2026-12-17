@@ -14,6 +14,7 @@ describe('HomeTab', () => {
     jest.restoreAllMocks();
   });
 
+  // При ошибке загрузки показывается сообщение, повтор перезагружает сводку.
   test('показывает ошибку при сбое загрузки и повторяет запрос', async () => {
     jest.spyOn(requestsApi, 'getAll').mockRejectedValueOnce({ status: 500, message: 'Сервер недоступен' }).mockResolvedValueOnce([]);
     jest.spyOn(equipmentApi, 'getAll').mockResolvedValue([]);
@@ -33,6 +34,7 @@ describe('HomeTab', () => {
     expect(screen.getByText('Всё под контролем — срочных задач нет.')).toBeInTheDocument();
   });
 
+  // Для руководителя/админа и сотрудника выводятся KPI, блок внимания и быстрые действия.
   test('отображает KPI, блок внимания и быстрые действия для руководителя/админа и сотрудника', async () => {
     const today = new Date().toISOString().slice(0, 10);
     jest.spyOn(equipmentApi, 'getAll').mockResolvedValue([

@@ -28,6 +28,7 @@ describe('Operations tabs and sections', () => {
     mockShowApiError.mockReset();
   });
 
+  // MaintenanceTab: создание записи ТО с валидацией и смена статуса через API.
   test('MaintenanceTab назначает ТО и меняет статус работы', async () => {
     jest.spyOn(equipmentApi, 'getAll').mockResolvedValue([
       { id: 1, invNumber: 'ИНВ-1', name: 'Станок', status: 'Работает' },
@@ -80,6 +81,7 @@ describe('Operations tabs and sections', () => {
     await waitFor(() => expect(patchSpy).toHaveBeenCalledWith(2, 'Ожидает запчастей'));
   });
 
+  // TransfersTab: создание перемещения и смена статуса через API.
   test('TransfersTab оформляет перемещение и обновляет статус', async () => {
     jest.spyOn(equipmentApi, 'getAll').mockResolvedValue([
       { id: 1, invNumber: 'ИНВ-1', name: 'Станок', status: 'Работает' },
@@ -133,6 +135,7 @@ describe('Operations tabs and sections', () => {
     await waitFor(() => expect(patchSpy).toHaveBeenCalledWith(5, 'Принято'));
   });
 
+  // OrdersTab: создание заказа с проверкой дубля номера и смена статуса.
   test('OrdersTab создаёт заказ с проверкой дубля номера и меняет статус', async () => {
     jest.spyOn(directoryApi, 'getSuppliers').mockResolvedValue([
       { id: 3, name: 'ООО Снаб' },

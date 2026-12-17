@@ -14,6 +14,7 @@ after(async () => {
   await server.close();
 });
 
+// PATCH /user/me меняет ФИО и подразделение и возвращает обновлённого пользователя.
 test('профиль: обновление ФИО и подразделения', async () => {
   const client = createClient(baseUrl);
   await client.post('/user/register', {
@@ -37,6 +38,7 @@ test('профиль: обновление ФИО и подразделения'
   assert.equal(me.data.departmentId, 2);
 });
 
+// Слишком длинное ФИО и несуществующее подразделение отклоняются (400).
 test('профиль: валидация ФИО и подразделения', async () => {
   const client = createClient(baseUrl);
   await client.login('manager', 'manager123');
@@ -48,6 +50,7 @@ test('профиль: валидация ФИО и подразделения', 
   assert.equal(badDepartment.status, 400);
 });
 
+// Смена пароля проверяет текущий и длину нового, после смены старый не подходит.
 test('смена пароля: проверки и вход с новым паролем', async () => {
   const client = createClient(baseUrl);
   await client.post('/user/register', {
@@ -86,6 +89,7 @@ test('смена пароля: проверки и вход с новым пар
   assert.equal(accepted.status, 200);
 });
 
+// Без авторизации PATCH /user/me и смена пароля отвечают 401.
 test('без авторизации профиль и пароль недоступны', async () => {
   const anonymous = createClient(baseUrl);
 

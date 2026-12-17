@@ -18,12 +18,14 @@ after(async () => {
   await server.close();
 });
 
+// Без авторизации список оборудования отвечает 401.
 test('оборудование: без авторизации 401', async () => {
   const anonymous = createClient(baseUrl);
   const response = await anonymous.get('/api/equipment');
   assert.equal(response.status, 401);
 });
 
+// Список и карточка оборудования отдают демо-данные; неизвестный id — 404.
 test('оборудование: список и карточка', async () => {
   const list = await manager.client.get('/api/equipment');
   assert.equal(list.status, 200);
@@ -37,6 +39,7 @@ test('оборудование: список и карточка', async () => {
   assert.equal(missing.status, 404);
 });
 
+// Создание требует инвентарный номер и наименование, запрещает статус «В ремонте».
 test('оборудование: валидация создания', async () => {
   const noInv = await manager.client.post('/api/equipment', { name: 'Без номера' });
   assert.equal(noInv.status, 400);
@@ -62,6 +65,7 @@ test('оборудование: валидация создания', async () =
   assert.match(repairOnCreate.data.message, /только со статусом/);
 });
 
+// Неверные форматы инв. номера, серийника, названия и стоимости дают 400.
 test('оборудование: валидация форматов полей', async () => {
   const badInv = await manager.client.post('/api/equipment', {
     invNumber: 'ИНВ-0040FFAD!!',
@@ -94,6 +98,7 @@ test('оборудование: валидация форматов полей',
   assert.match(badCost.data.message, /Стоимость/);
 });
 
+// Инвентарный номер уникален без учёта регистра (дубликат — 409).
 test('оборудование: инвентарный номер уникален без учёта регистра', async () => {
   const created = await manager.client.post('/api/equipment', {
     invNumber: 'ИНВ-000913',
@@ -111,6 +116,7 @@ test('оборудование: инвентарный номер уникале
   await manager.client.delete(`/api/equipment/${created.data.id}`);
 });
 
+// Оборудование создаётся, дубликат отклоняется, удалённое повторно не находится.
 test('оборудование: создание, дубликат и удаление', async () => {
   const created = await manager.client.post('/api/equipment', {
     invNumber: 'ИНВ-000901',
@@ -135,6 +141,7 @@ test('оборудование: создание, дубликат и удале
   assert.equal(removedAgain.status, 404);
 });
 
+// PUT без commissioningDate сохраняет ранее заданную дату ввода в эксплуатацию.
 test('оборудование: редактирование не стирает дату ввода в эксплуатацию', async () => {
   const created = await manager.client.post('/api/equipment', {
     invNumber: 'ИНВ-000902',
@@ -157,6 +164,7 @@ test('оборудование: редактирование не стирает
   assert.equal(saved.data.commissioningDate, '2022-05-06');
 });
 
+// После «Списано» переход обратно в «Работает» запрещён (409).
 test('оборудование: запрет недопустимого перехода статуса', async () => {
   const requestBody = {
     invNumber: 'ИНВ-000001',
@@ -176,6 +184,7 @@ test('оборудование: запрет недопустимого пере
   assert.match(backToWork.data.message, /Недопустимый переход статуса/);
 });
 
+// Сотрудник не может создавать/менять оборудование (403).
 test('оборудование: сотрудник не может менять реестр', async () => {
   const response = await employee.client.post('/api/equipment', {
     invNumber: 'ИНВ-000903',
