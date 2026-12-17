@@ -4,7 +4,26 @@
 описание и запуск, plan.md — решения и ход работ. Все три файла теперь
 отслеживаются git (из `.gitignore` исключены).
 
-## Статус на 2026-12-14 (актуально)
+## Статус на 2026-12-17 (актуально)
+
+- **Покрытие тестами поднято до 90%+ по всем метрикам (2026-12-17).**
+  - Клиент (`CI=true npx react-scripts test --watchAll=false --coverage`,
+    встроенный coverage Jest / Istanbul): **63 набора / 241 тест**, все зелёные;
+    покрытие — **97.80% statements**, **98.29% branches**, **96.66% functions**,
+    **97.94% lines**. Добавлены тесты граничных ветвей для компонентов,
+    справочников, операций, заявок, пользователей, авторизации, главной,
+    навигации, профиля, UI-компонентов, контекстов, apiErrors и reportWebVitals
+    (`client/src/__tests__/...`).
+  - Сервер (`NODE_ENV=test node --experimental-test-coverage --test "test/*.test.js"`,
+    встроенный `node --experimental-test-coverage` / V8 coverage):
+    **91/91 тестов**, все зелёные; покрытие — **99.20% lines**,
+    **96.91% branches**, **99.44% functions**. Добавлены тесты ветвей и ошибок
+    `db/*`, роутов и утилит (`Server/test/{db_branches,db_init_error,routes_branches,misc_branches}.test.js`).
+  - `npx tsc --noEmit` — 14 ошибок в четырёх старых тестовых файлах
+    (`api/endpoints`, `DirectoryMore`, `HomeTab`, `OperationsSections`), новых
+    ошибок в добавленных тестах нет.
+
+## Статус на 2026-12-14 (история)
 
 - **Этап брендинга «Контур» и расширения тестов выполнен (2026-12-14).**
   - Брендинг (`appInfo.ts`, `BrandMark.tsx`, `Navbar.tsx`, `index.html`,
@@ -19,13 +38,15 @@
     обновлены отступы, подзаголовки форм и фоновая подсветка; на ≤900 px блок
     преимуществ скрывается.
   - Тесты и покрытие:
-    - клиент (`CI=true npx react-scripts test --watchAll=false --coverage`):
-      **45 наборов / 172 теста**, все зелёные; покрытие — **88.17% statements**,
-      **79.22% branches**, **80.77% functions**, **89.62% lines**;
-      `npx tsc --noEmit` — чисто;
-    - сервер (`NODE_ENV=test node --experimental-test-coverage --test "test/*.test.js"`):
-      **77/77 тестов**, все зелёные; покрытие — **89.06% lines**,
-      **68.84% branches**, **98.85% functions**.
+    - клиент (`CI=true npx react-scripts test --watchAll=false --coverage`,
+      встроенный coverage Jest / Istanbul): **45 наборов / 172 теста**, все
+      зелёные; покрытие — **88.17% statements**, **79.22% branches**,
+      **80.77% functions**, **89.62% lines**;
+      `npx tsc --noEmit` — 13 ошибок в тестовых файлах (были до auth-изменений);
+    - сервер (`NODE_ENV=test node --experimental-test-coverage --test "test/*.test.js"`,
+      встроенный `node --experimental-test-coverage` / V8 coverage):
+      **80/80 тестов**, все зелёные; покрытие — **89.10% lines**,
+      **68.56% branches**, **98.88% functions**.
   - Локальная БД (`Server/db/db.sqlite`, вне git): наполнена расширенным
     набором демонстрационных данных (9 подразделений, 14 локаций, 10 категорий,
     9 поставщиков, 14 пользователей, 41 единица оборудования, 33 заявки,
@@ -613,12 +634,17 @@ maintenance_logs/transfers`; `suppliers ← orders`; `users ← tokens`.
 ## Тесты и проверки
 
 - Клиент: `CI=true npx react-scripts test --watchAll=false` (45 наборов /
-  172 теста, ~89.62% lines), плюс `npx tsc --noEmit`. Тесты — в
+  172 теста). Покрытие — встроенный coverage Jest (Istanbul):
+  `CI=true npx react-scripts test --watchAll=false --coverage` → 88.17%
+  statements, 79.22% branches, 80.77% functions, 89.62% lines. Тесты — в
   `client/src/__tests__/` с зеркальной структурой (`api/`, `components/`,
   `config/`, `context/`, `hooks/`, `utils/`). Конфиг Jest в
   `client/package.json`: `resetMocks: true` (реализации моков задавать в
   `beforeEach`), маппинг `react-router/dom` и словари zxcvbn.
-- Сервер: `npm test` (80 тестов). `test/helpers.js` ставит
+- Сервер: `npm test` (80 тестов). Покрытие — встроенный
+  `node --experimental-test-coverage` (V8 coverage):
+  `NODE_ENV=test node --experimental-test-coverage --test "test/*.test.js"` →
+  89.10% lines, 68.56% branches, 98.88% functions. `test/helpers.js` ставит
   `DB_FILE=':memory:'` и `ROOT_PASSWORD='root123'` **до** импорта
   подключения/приложения, поднимает приложение на свободном порту, даёт
   cookie-jar (`createClient`).

@@ -57,8 +57,19 @@ cd client && CI=true npx react-scripts test --watchAll=false
 cd client && npx tsc --noEmit
 ```
 
-Сейчас проходят 80 серверных тестов (встроенный `node --test`, база в памяти) и
-172 клиентских (Jest + Testing Library, 45 наборов), `tsc` без ошибок.
+Сейчас проходят 91 серверный тест (встроенный `node --test`, база в памяти) и
+241 клиентский (Jest + Testing Library, 63 набора).
+
+Покрытие кода (пересчитано 2026-12-17):
+
+| Часть | Инструмент | Команда | Покрытие |
+| --- | --- | --- | --- |
+| Сервер | встроенный `node --experimental-test-coverage` (V8 coverage) | `NODE_ENV=test node --experimental-test-coverage --test "test/*.test.js"` | **99.20%** строк, **96.91%** ветвей, **99.44%** функций |
+| Клиент | встроенный coverage Jest (Istanbul) | `CI=true npx react-scripts test --watchAll=false --coverage` | **97.80%** statements, **98.29%** branches, **96.66%** functions, **97.94%** lines |
+
+`npx tsc --noEmit` сейчас даёт 14 ошибок в четырёх старых тестовых файлах
+(`api/endpoints`, `DirectoryMore`, `HomeTab`, `OperationsSections`; не связано с
+auth-изменениями).
 
 ## Как устроено
 
