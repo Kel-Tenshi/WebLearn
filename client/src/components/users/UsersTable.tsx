@@ -136,14 +136,16 @@ export const UsersTable: React.FC<Props> = ({
                       </div>
                     ) : (
                       <div className="user-role-cell">
-                        <span
-                          className={`status-badge tone-${ROLE_TONES[user.role]}`}
-                          title={user.role === 'root' ? 'Аккаунт защищён от изменений' : undefined}
-                        >
-                          {roleLabel(user.role)}
+                        <span className="user-role-main">
+                          <span
+                            className={`status-badge tone-${ROLE_TONES[user.role]}`}
+                            title={user.role === 'root' ? 'Аккаунт защищён от изменений' : undefined}
+                          >
+                            {roleLabel(user.role)}
+                          </span>
+                          {isSelf && <span className="user-role-note">(вы)</span>}
+                          {user.role === 'root' && <span className="user-role-note">защищён</span>}
                         </span>
-                        {isSelf && <span className="user-role-note">(вы)</span>}
-                        {user.role === 'root' && <span className="user-role-note">защищён</span>}
                         {editable && (
                           <button
                             type="button"

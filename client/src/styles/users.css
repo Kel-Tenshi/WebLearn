@@ -1,6 +1,21 @@
 /* Роль в таблице пользователей: бейдж + явный режим редактирования */
 .user-role-cell,
 .user-role-edit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Бейдж с пометками слева, кнопка «Изменить» — у правого края колонки,
+   чтобы кнопки всех строк стояли в одну линию */
+.user-role-cell {
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.user-role-main {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
@@ -21,10 +36,19 @@
   font-size: 13px;
 }
 
+@media (min-width: 481px) {
+  /* Редактирование не должно «прыгать» по ширине колонки */
+  .user-role-cell,
+  .user-role-edit {
+    min-width: 200px;
+  }
+}
+
 @media (max-width: 480px) {
   .user-role-cell,
   .user-role-edit {
     justify-content: flex-end;
+    width: auto;
   }
 
   .user-role-edit select {
