@@ -40,7 +40,7 @@ async function authMiddleware(req, res, next) {
     const accessToken = req.cookies[COOKIE_ACCESS_NAME];
 
     // 1. Access Token валиден — сверяем пользователя и роль с БД,
-    // чтобы удаление и смена роли применялись сразу, не дожидаясь истечения токена.
+    // чтобы удаление и смена роли применялись сразу
     if (accessToken) {
       const { valid, decoded } = verifyAccessToken(accessToken);
       if (valid && decoded) {
