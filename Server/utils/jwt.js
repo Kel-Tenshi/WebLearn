@@ -27,7 +27,10 @@ function generateRefreshToken(user) {
   return jwt.sign(
     {
       id: user.id,
-      login: user.login
+      login: user.login,
+      // Уникальный идентификатор сессии: два входа в одну секунду не дают
+      // одинаковый refresh-токен (важно для мультисессий)
+      jti: randomUUID()
     },
     JWT_REFRESH_SECRET,
     { expiresIn: REFRESH_TOKEN_EXPIRES_IN }

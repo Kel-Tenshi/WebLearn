@@ -1,15 +1,44 @@
+const crypto = require('crypto');
 const { getDb } = require('./db');
 
 const TABLE_NAME = 'tokens';
 
+// В БД храним только SHA-256 refresh-токена
+function hashToken(token) {
+  return crypto.createHash('sha256').update(String(token)).digest('hex');
+}
+
+// exp берём из payload JWT без проверки подписи: токен уже проверен в роуте/middleware
+function getExpiresAt(token) {
+  try {
+    const payloadPart = String(token).split('.')[1];
+    if (!payloadPart) return null;
+    const payload = JSON.parse(Buffer.from(payloadPart, 'base64url').toString('utf8'));
+    return Number.isFinite(payload.exp) ? payload.exp : null;
+  } catch {
+    return null;
+  }
+}
+
+async function cleanupExpired() {
+  const now = Math.floor(Date.now() / 1000);
+  await getDb().run(`DELETE FROM ${TABLE_NAME} WHERE expiresAt <= ?`, now);
+}
+
 module.exports = {
   TABLE_NAME,
+  hashToken,
 
-  // Найти id пользователя по refresh-токену
+  // Найти id пользователя по refresh-токену (сессия существует и не истекла)
   getUserIdByToken: async (token) => {
     try {
       if (!token) return null;
-      const result = await getDb().get(`SELECT * FROM ${TABLE_NAME} WHERE token = ?`, token);
+      const now = Math.floor(Date.now() / 1000);
+      const result = await getDb().get(
+        `SELECT userId FROM ${TABLE_NAME} WHERE tokenHash = ? AND expiresAt > ?`,
+        hashToken(token),
+        now
+      );
       return result?.userId || null;
     } catch (error) {
       console.error('db/tokens getUserIdByToken:', error);
@@ -17,17 +46,18 @@ module.exports = {
     }
   },
 
-  // Удалить refresh-токен при логауте
+  // Удалить конкретную сессию при логауте
   deleteByToken: async (token) => {
     try {
-      await getDb().run(`DELETE FROM ${TABLE_NAME} WHERE token = ?`, token);
+      if (!token) return;
+      await getDb().run(`DELETE FROM ${TABLE_NAME} WHERE tokenHash = ?`, hashToken(token));
     } catch (error) {
       console.error('db/tokens deleteByToken:', error);
       throw error;
     }
   },
 
-  // Удалить все токены пользователя (например, при смене пароля или удалении пользователя)
+  // Удалить все сессии пользователя (например, при смене пароля или удалении пользователя)
   deleteByUserId: async (userId) => {
     try {
       await getDb().run(`DELETE FROM ${TABLE_NAME} WHERE userId = ?`, userId);
@@ -37,23 +67,24 @@ module.exports = {
     }
   },
 
-  // Сохранить или обновить refresh-токен для пользователя
+  // Создать новую сессию (не затрагивая сессии других устройств и вкладок)
   saveRefreshToken: async (userId, token) => {
     try {
-      const tokenRow = await getDb().get(`SELECT * FROM ${TABLE_NAME} WHERE userId = ?`, userId);
-      if (tokenRow) {
-        await getDb().run(
-          `UPDATE ${TABLE_NAME} SET token = ? WHERE userId = ?`,
-          token,
-          userId
-        );
-      } else {
-        await getDb().run(
-          `INSERT INTO ${TABLE_NAME} (token, userId) VALUES (?, ?)`,
-          token,
-          userId
-        );
-      }
+      const expiresAt = getExpiresAt(token);
+      if (!expiresAt) return token;
+
+      await cleanupExpired();
+
+      const now = Math.floor(Date.now() / 1000);
+      if (expiresAt <= now) return token;
+
+      await getDb().run(
+        `INSERT OR REPLACE INTO ${TABLE_NAME} (userId, tokenHash, createdAt, expiresAt)
+         VALUES (?, ?, datetime('now', 'localtime'), ?)`,
+        userId,
+        hashToken(token),
+        expiresAt
+      );
       return token;
     } catch (error) {
       console.error('db/tokens saveRefreshToken:', error);

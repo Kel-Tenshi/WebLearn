@@ -552,8 +552,8 @@
 
 | Путь | Права | Детали |
 | --- | --- | --- |
-| `POST /auth/login` | публично | пара cookie, refresh в `tokens` (одна запись на пользователя) |
-| `POST /auth/refresh` | нужен refresh-cookie | перевыпуск пары |
+| `POST /auth/login` | публично | пара cookie, своя строка сессии в `tokens` (SHA-256 refresh) |
+| `POST /auth/refresh` | нужен refresh-cookie | новый access; refresh не ротируется |
 | `DELETE /auth/logout` | публично | `jti` в `revoked_access_tokens`, refresh удаляется |
 | `POST /user/register` | публично | роль всегда `employee`, логин ≥3, пароль ≥6, ФИО ≤120 |
 | `GET/PATCH /user/me`, `PATCH /user/me/password` | авторизованные | смена пароля чистит остальные refresh и снимает `mustChangePassword` |
@@ -580,10 +580,10 @@
 | `connection.js` | `openDb()` по `DB_FILE` или `db.sqlite`, `PRAGMA foreign_keys = ON` |
 | `db.js` | `initDb()` (schema → migrations → seed), `getDb()`, `resetDb()`, реэкспорт паролей |
 | `schema.js` | 13 таблиц `CREATE TABLE IF NOT EXISTS` |
-| `migrations.js` | `addColumnIfMissing`: users.fullName/departmentId/mustChangePassword, equipment.serialNumber/categoryId/locationId/purchaseCost/commissioningDate, requests.equipmentId |
+| `migrations.js` | пересоздание старой `tokens` под мультисессии; `addColumnIfMissing`: users.fullName/departmentId/mustChangePassword, equipment.serialNumber/categoryId/locationId/purchaseCost/commissioningDate, requests.equipmentId |
 | `seed.js` | демо-данные, если таблица пуста (3 подразделения, 4 локации, 4 категории, 3 пользователя + root, 2 поставщика, 4 единицы, 3 заявки, 3 ТО, 3 перемещения, 3 заказа, 2 инвентаризации); root — `ROOT_PASSWORD` или случайный пароль с флагом `mustChangePassword`, печать в консоль |
 | `users.js` | CRUD пользователей, роли, профиль (без паролей в выборках списка), `clearMustChangePassword` |
-| `tokens.js` | refresh (одна запись на user), отзыв/проверка `jti`, очистка истёкших |
+| `tokens.js` | сессии (строка на вход/устройство, SHA-256 refresh, `expiresAt`), отзыв/проверка `jti`, очистка истёкших |
 | `equipment.js` | список/карточка с JOIN, CRUD |
 | `requests.js` | список с JOIN (equipmentName, invNumber, applicantName), create/updateStatus |
 | `maintenance.js`, `transfers.js`, `orders.js` | журналы/операции; перемещение при `Принято` двигает `equipment.locationId` |
@@ -618,7 +618,7 @@ maintenance_logs/transfers`; `suppliers ← orders`; `users ← tokens`.
   `config/`, `context/`, `hooks/`, `utils/`). Конфиг Jest в
   `client/package.json`: `resetMocks: true` (реализации моков задавать в
   `beforeEach`), маппинг `react-router/dom` и словари zxcvbn.
-- Сервер: `npm test` (77 тестов, ~89.06% lines). `test/helpers.js` ставит
+- Сервер: `npm test` (80 тестов). `test/helpers.js` ставит
   `DB_FILE=':memory:'` и `ROOT_PASSWORD='root123'` **до** импорта
   подключения/приложения, поднимает приложение на свободном порту, даёт
   cookie-jar (`createClient`).
@@ -643,8 +643,10 @@ maintenance_logs/transfers`; `suppliers ← orders`; `users ← tokens`.
 
 - JWT-секреты — в env; в dev без `.env` генерируются на процесс (сессии живут до
   перезапуска). CORS без allow-list; нет rate limit/helmet/CSRF.
-- Одна refresh-сессия на пользователя: вход со второго устройства убивает refresh
-  первого (access живёт до 15 минут).
+- Сессии множественные: вход на каждом устройстве/вкладке добавляет строку в
+  `tokens` (SHA-256 refresh, `expiresAt`). Refresh не ротируется — параллельные
+  запросы/вкладки безопасны; logout удаляет только свою сессию, смена пароля —
+  все остальные (их access-токены живут до 15 минут).
 - `authMiddleware` перечитывает пользователя из БД — смена роли/удаление действуют
   мгновенно; при этом logout отзывает только конкретный `jti`.
 - Root-пароль: `ROOT_PASSWORD` в env — используется как есть без флага; без env

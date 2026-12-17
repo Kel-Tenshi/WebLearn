@@ -77,7 +77,8 @@ authRouter.post('/login', async (req, res) => {
   }
 });
 
-// Ручное или повторное обновление пары токенов по refresh-токену
+// Обновление access-токена по refresh-токену (сам refresh не ротируем:
+// одна сессия — одна строка в tokens, параллельные вкладки не мешают друг другу)
 authRouter.post('/refresh', async (req, res) => {
   try {
     const refreshToken = req.cookies[COOKIE_REFRESH_NAME];
@@ -102,18 +103,9 @@ authRouter.post('/refresh', async (req, res) => {
     }
 
     const newAccessToken = generateAccessToken(user);
-    const newRefreshToken = generateRefreshToken(user);
-
-    await saveRefreshToken(user.id, newRefreshToken);
 
     res.cookie(COOKIE_ACCESS_NAME, newAccessToken, {
       maxAge: ACCESS_COOKIE_MAX_AGE,
-      httpOnly: true,
-      sameSite: 'lax'
-    });
-
-    res.cookie(COOKIE_REFRESH_NAME, newRefreshToken, {
-      maxAge: REFRESH_COOKIE_MAX_AGE,
       httpOnly: true,
       sameSite: 'lax'
     });

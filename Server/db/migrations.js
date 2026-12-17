@@ -1,3 +1,17 @@
+const { TOKENS_TABLE_SQL, TOKENS_USER_INDEX_SQL } = require('./schema');
+
+// Старая таблица tokens хранила одну строку на пользователя и сам токен открытым
+// текстом. Пересоздаём её под мультисессии; старые сессии при этом сбрасываются.
+async function migrateTokensTable(db) {
+  const columns = await db.all('PRAGMA table_info(tokens)');
+  if (columns.length === 0) return;
+  if (columns.some((column) => column.name === 'tokenHash')) return;
+
+  await db.exec('DROP TABLE tokens');
+  await db.exec(TOKENS_TABLE_SQL);
+  await db.exec(TOKENS_USER_INDEX_SQL);
+}
+
 // Добавляет колонку в таблицу при необходимости (мягкая миграция)
 async function addColumnIfMissing(db, table, column, definition) {
   const columns = await db.all(`PRAGMA table_info(${table})`);
@@ -9,6 +23,7 @@ async function addColumnIfMissing(db, table, column, definition) {
 }
 
 async function runMigrations(db) {
+  await migrateTokensTable(db);
   await addColumnIfMissing(db, 'users', 'fullName', 'TEXT');
   await addColumnIfMissing(
     db,

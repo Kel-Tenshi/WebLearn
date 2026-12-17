@@ -1,3 +1,19 @@
+// Сессии пользователей: одна строка на вход (устройство/браузер).
+// В БД хранится SHA-256 refresh-токена, а не сам токен.
+const TOKENS_TABLE_SQL = `
+    CREATE TABLE IF NOT EXISTS tokens (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      userId INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      tokenHash TEXT NOT NULL UNIQUE,
+      createdAt TEXT NOT NULL,
+      expiresAt INTEGER NOT NULL
+    )
+  `;
+
+const TOKENS_USER_INDEX_SQL = `
+    CREATE INDEX IF NOT EXISTS idx_tokens_userId ON tokens(userId)
+  `;
+
 async function createSchema(db) {
   // 1. Подразделения (departments)
   await db.exec(`
@@ -45,13 +61,8 @@ async function createSchema(db) {
   `);
 
   // 5. Токены сессий (tokens)
-  await db.exec(`
-    CREATE TABLE IF NOT EXISTS tokens (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      userId INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      token TEXT NOT NULL
-    )
-  `);
+  await db.exec(TOKENS_TABLE_SQL);
+  await db.exec(TOKENS_USER_INDEX_SQL);
 
   // 6. Поставщики и подрядчики (suppliers)
   await db.exec(`
@@ -159,5 +170,7 @@ async function createSchema(db) {
 }
 
 module.exports = {
-  createSchema
+  createSchema,
+  TOKENS_TABLE_SQL,
+  TOKENS_USER_INDEX_SQL
 };
